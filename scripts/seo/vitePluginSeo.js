@@ -5,7 +5,6 @@ import process from "node:process";
 
 import {
   catalogSeo,
-  headTags,
   homeSeo,
   isPrivatePath,
   PRIVATE_PREFIXES,
@@ -13,6 +12,7 @@ import {
   STATIC_PAGES,
   titleCase,
 } from "../../src/seo/seo.js";
+import { escapeHtml, SEO_BLOCK, seoBlock } from "../../src/seo/renderTags.js";
 
 /**
  * The shop is a single-page app: every address used to be served the same
@@ -26,35 +26,18 @@ import {
  * and `app.html`, the neutral shell every other address falls back to
  * (see scripts/netlify/vitePluginRedirects.js).
  *
- * Data comes from the catalogue seed in src/data. Once the API is live, read
- * the same collections from it here, and trigger a rebuild (a Netlify build
- * hook) when products or the menu change.
+ * Data comes from the catalogue seed in src/data. Products added through the
+ * admin since are covered at request time instead: the edge function
+ * netlify/edge-functions/product-preview.js refills a product page's tags
+ * from the live API, so a shared link always shows that piece's photo.
  */
-
-const START = "<!--seo:start-->";
-const END = "<!--seo:end-->";
 
 /** Netlify sets URL to the site's primary address; SITE_URL overrides it. */
 function siteUrl() {
   return (process.env.SITE_URL || process.env.URL || "https://belioras.netlify.app").replace(/\/+$/, "");
 }
 
-const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const escapeXml = (s) => escapeHtml(s).replace(/'/g, "&apos;");
-
-function renderTags(meta, site) {
-  return headTags(meta, site)
-    .map(({ tag, attrs, text }) => {
-      const attributes = Object.entries(attrs)
-        .map(([k, v]) => ` ${k}="${escapeHtml(v)}"`)
-        .join("");
-      if (tag === "meta" || tag === "link") return `<${tag}${attributes} data-seo>`;
-      // JSON-LD is already safe (its "<" are escaped); a title is text.
-      const body = tag === "script" ? text : escapeHtml(text);
-      return `<${tag}${attributes} data-seo>${body}</${tag}>`;
-    })
-    .join("\n    ");
-}
 
 function readJson(root, file) {
   return JSON.parse(fs.readFileSync(path.join(root, "src/data", file), "utf8"));
@@ -170,7 +153,7 @@ export default function seoPlugin() {
     // The shell: site defaults, no canonical. Pages without their own file
     // (signed-in areas, new menu pages added since the last build) get this.
     transformIndexHtml(html) {
-      return html.replace(/<!--seo-->/, `${START}\n    ${renderTags({}, siteUrl())}\n    ${END}`);
+      return html.replace(/<!--seo-->/, () => seoBlock({}, siteUrl()));
     },
 
     // So /sitemap.xml and /robots.txt can be checked with `npm run dev`.
@@ -193,7 +176,7 @@ export default function seoPlugin() {
       const shellPath = path.join(outDir, "index.html");
       if (!fs.existsSync(shellPath)) return;
       const shell = fs.readFileSync(shellPath, "utf8");
-      const block = new RegExp(`${START}[\\s\\S]*?${END}`);
+      const block = SEO_BLOCK;
       if (!block.test(shell)) throw new Error("belioras-seo: the <!--seo--> marker is missing from index.html");
 
       const site = siteUrl();
@@ -203,7 +186,7 @@ export default function seoPlugin() {
       for (const page of pages) {
         const file = path.join(outDir, fileFor(page.path));
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, shell.replace(block, `${START}\n    ${renderTags(page.meta, site)}\n    ${END}`));
+        fs.writeFileSync(file, shell.replace(block, () => seoBlock(page.meta, site)));
       }
       fs.writeFileSync(path.join(outDir, "sitemap.xml"), sitemapXml(pages, site));
       fs.writeFileSync(path.join(outDir, "robots.txt"), robotsTxt(site));

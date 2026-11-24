@@ -4,6 +4,8 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Product link previews (netlify/edge-functions/product-preview.js).
+  edge_functions = "netlify/edge-functions"
 
 [build.environment]
   NODE_VERSION = "22"

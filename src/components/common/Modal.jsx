@@ -4,7 +4,11 @@ import { X } from "lucide-react";
 
 import { cn } from "../../utils/cn";
 
-export default function Modal({ open, onClose, title, width = "max-w-lg", bare = false, children }) {
+/**
+ * `bodyClassName` replaces the body's padding and scrolling, for a dialog
+ * that lays out its own panes (e.g. a fixed photo beside a scrolling column).
+ */
+export default function Modal({ open, onClose, title, width = "max-w-lg", bare = false, bodyClassName, children }) {
 
   const panelRef = useRef(null);
 
@@ -93,7 +97,7 @@ export default function Modal({ open, onClose, title, width = "max-w-lg", bare =
         </header>
         )}
 
-        <div className={cn("overflow-y-auto", bare ? "max-h-[92dvh] p-5 sm:max-h-[88vh] sm:p-8" : "max-h-[70vh] px-6 py-5")}>{children}</div>
+        <div className={bodyClassName ?? cn("overflow-y-auto", bare ? "max-h-[92dvh] p-5 sm:max-h-[88vh] sm:p-8" : "max-h-[70vh] px-6 py-5")}>{children}</div>
       </div>
     </div>
   );

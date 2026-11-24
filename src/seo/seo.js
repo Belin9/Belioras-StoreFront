@@ -122,6 +122,22 @@ export function absoluteUrl(siteUrl, pathOrUrl) {
   return `${siteUrl.replace(/\/+$/, "")}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
 }
 
+/** The size every link preview crops to. */
+export const PREVIEW_WIDTH = 1200;
+export const PREVIEW_HEIGHT = 630;
+
+/**
+ * A product photo sized for link previews. Photos are portrait and large, so
+ * WhatsApp and Facebook would crop off the head or skip a file that heavy.
+ * ImageKit can serve the whole photo padded to 1200 x 630 on white, about
+ * 20 KB. Any other address is left as it is.
+ */
+export function previewImage(url) {
+  if (!url || !/^https:\/\/ik\.imagekit\.io\//.test(url) || /[?&]tr=/.test(url)) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}tr=w-${PREVIEW_WIDTH},h-${PREVIEW_HEIGHT},cm-pad_resize,bg-FFFFFF,q-80`;
+}
+
 /** Cuts at a word so the snippet ends cleanly at about the length Google shows. */
 export function clip(text, max = 158) {
   const clean = String(text ?? "").replace(/\s+/g, " ").trim();
@@ -283,7 +299,8 @@ export function productSeo(siteUrl, product, { images = [], available = 0, categ
 export function headTags(meta, siteUrl) {
   const title = meta.title ?? DEFAULT_TITLE;
   const description = meta.description ?? DEFAULT_DESCRIPTION;
-  const image = absoluteUrl(siteUrl, meta.image ?? DEFAULT_IMAGE);
+  const image = previewImage(absoluteUrl(siteUrl, meta.image ?? DEFAULT_IMAGE));
+  const sized = image !== absoluteUrl(siteUrl, meta.image ?? DEFAULT_IMAGE) || !meta.image;
   const url = meta.path ? absoluteUrl(siteUrl, meta.path) : undefined;
   const m = (key, content, attr = "name") => content != null && { tag: "meta", attrs: { [attr]: key, content: String(content) } };
   const og = (key, content) => m(key, content, "property");
@@ -300,6 +317,9 @@ export function headTags(meta, siteUrl) {
     og("og:description", description),
     url && og("og:url", url),
     og("og:image", image),
+    sized && og("og:image:width", PREVIEW_WIDTH),
+    sized && og("og:image:height", PREVIEW_HEIGHT),
+    og("og:image:alt", title),
     meta.product && og("product:price:amount", meta.product.price),
     meta.product && og("product:price:currency", meta.product.currency),
     meta.product && og("product:availability", meta.product.available ? "in stock" : "out of stock"),
