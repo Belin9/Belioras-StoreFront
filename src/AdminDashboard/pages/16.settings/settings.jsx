@@ -99,7 +99,7 @@ export default function DashSettings() {
         <PanelRows>
           {tab === "store" && [
             <ContactPanel key="contact" register={register} setValue={setValue} watch={watch} errors={errors} />,
-            <SocialPanel key="social" register={register} />,
+            <SocialPanel key="social" register={register} watch={watch} />,
           ]}
           {tab === "storefront" && [
             <AnnouncementsPanel key="ann" register={register} watch={watch} setValue={setValue} fields={fields} append={append} remove={remove} />,

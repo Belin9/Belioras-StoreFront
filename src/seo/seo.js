@@ -283,6 +283,10 @@ export function productSeo(siteUrl, product, { images = [], available = 0, categ
     description: clip(product.description || `${product.name} at Belioras.`),
     path,
     image: photos[0],
+    // Shared links show the piece's name and photo only; the description
+    // stays in <meta name="description"> for search results.
+    previewTitle: product.name,
+    previewDescription: false,
     type: "product",
     product: { price, currency: CURRENCY, available: available > 0 },
     jsonLd: [jsonProduct, breadcrumbJsonLd(siteUrl, trail)],
@@ -302,6 +306,8 @@ export function headTags(meta, siteUrl) {
   const image = previewImage(absoluteUrl(siteUrl, meta.image ?? DEFAULT_IMAGE));
   const sized = image !== absoluteUrl(siteUrl, meta.image ?? DEFAULT_IMAGE) || !meta.image;
   const url = meta.path ? absoluteUrl(siteUrl, meta.path) : undefined;
+  const previewTitle = meta.previewTitle ?? title;
+  const previewDescription = meta.previewDescription === false ? null : description;
   const m = (key, content, attr = "name") => content != null && { tag: "meta", attrs: { [attr]: key, content: String(content) } };
   const og = (key, content) => m(key, content, "property");
 
@@ -313,19 +319,19 @@ export function headTags(meta, siteUrl) {
     og("og:site_name", SITE_NAME),
     og("og:locale", LOCALE),
     og("og:type", meta.type ?? "website"),
-    og("og:title", title),
-    og("og:description", description),
+    og("og:title", previewTitle),
+    og("og:description", previewDescription),
     url && og("og:url", url),
     og("og:image", image),
     sized && og("og:image:width", PREVIEW_WIDTH),
     sized && og("og:image:height", PREVIEW_HEIGHT),
-    og("og:image:alt", title),
+    og("og:image:alt", previewTitle),
     meta.product && og("product:price:amount", meta.product.price),
     meta.product && og("product:price:currency", meta.product.currency),
     meta.product && og("product:availability", meta.product.available ? "in stock" : "out of stock"),
     m("twitter:card", "summary_large_image"),
-    m("twitter:title", title),
-    m("twitter:description", description),
+    m("twitter:title", previewTitle),
+    m("twitter:description", previewDescription),
     m("twitter:image", image),
     ...(meta.jsonLd ?? []).map((data) => ({
       tag: "script",

@@ -9,7 +9,6 @@ import { useCustomerAuth } from "@/context/auth/useAuthRealm";
 import AccountMenu from "./AccountMenu";
 import { useLanguage } from "../../../context/LanguageContext";
 import CurrencySelector from "../../common/CurrencySelector";
-import LanguageSelector from "../../common/LanguageSelector";
 import { cn } from "../../../utils/cn";
 
 /* ICON BUTTON */
@@ -27,11 +26,9 @@ export default function NavActions({ onCartOpen }) {
 
   return (
     <div className={cn("flex", "items-center", "justify-end", "gap-1")}>
-      {/* Language and currency sit in the header, not the footer, so shoppers
-          can find them without hunting — agreed in the design review. Shown as
-          codes (EN, EUR) rather than icons, so the current setting is legible
-          without opening either menu. */}
-      <LanguageSelector />
+      {/* Currency sits in the header as its code (EUR), so the current setting
+          is legible without opening the menu. Language is the floating globe
+          in the bottom-left corner (layout/FloatingLanguage.jsx). */}
       <CurrencySelector />
 
       <Link

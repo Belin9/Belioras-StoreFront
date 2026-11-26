@@ -2,6 +2,8 @@
 import Field from "../../../../components/ui/Field";
 import Panel from "@/AdminDashboard/components/Panel";
 import AddressFields from "./SettingsAddressFields";
+import { FacebookIcon, InstagramIcon, PinterestIcon, TikTokIcon } from "@/components/layout/footer/FooterIcons";
+import { cn } from "@/utils/cn";
 
 export function GpsrPanel({ register, errors }) {
   return (
@@ -24,23 +26,44 @@ export function GpsrPanel({ register, errors }) {
   );
 }
 
-export function SocialPanel({ register }) {
+const NETWORKS = [
+  { name: "instagram", label: "Instagram", Icon: InstagramIcon, example: "https://instagram.com/belioras" },
+  { name: "facebook", label: "Facebook", Icon: FacebookIcon, example: "https://facebook.com/belioras" },
+  { name: "pinterest", label: "Pinterest", Icon: PinterestIcon, example: "https://pinterest.com/belioras" },
+  { name: "tiktok", label: "TikTok", Icon: TikTokIcon, example: "https://tiktok.com/@belioras" },
+];
+
+/** One row per network: its icon, as in the footer, then the profile link. */
+export function SocialPanel({ register, watch }) {
   return (
     <Panel title="Social" hint="Links to your profiles, shown as icons in the footer. Leave one empty to hide its icon.">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Instagram">
-          <input {...register("instagram")} />
-        </Field>
-        <Field label="Facebook">
-          <input {...register("facebook")} />
-        </Field>
-        <Field label="Pinterest">
-          <input {...register("pinterest")} />
-        </Field>
-        <Field label="TikTok">
-          <input {...register("tiktok")} />
-        </Field>
-      </div>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {NETWORKS.map(({ name, label, Icon, example }) => {
+          const set = Boolean(watch?.(name)?.trim());
+          return (
+            <li key={name}>
+              <label className="flex items-center border border-umber-100 bg-white transition-colors focus-within:border-espresso">
+                <span
+                  title={label}
+                  className={cn(
+                    "flex size-11 shrink-0 items-center justify-center border-r border-umber-100 transition-colors",
+                    set ? "bg-espresso text-gold-400" : "bg-ivory-100 text-espresso-soft",
+                  )}
+                >
+                  <Icon className="size-[18px]" />
+                  <span className="sr-only">{label}</span>
+                </span>
+                <input
+                  {...register(name)}
+                  inputMode="url"
+                  placeholder={example}
+                  className="h-11 min-w-0 flex-1 bg-transparent px-3 text-[13px] text-espresso outline-none placeholder:text-espresso/35"
+                />
+              </label>
+            </li>
+          );
+        })}
+      </ul>
     </Panel>
   );
 }

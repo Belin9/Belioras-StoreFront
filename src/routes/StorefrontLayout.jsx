@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingActions from "@/components/layout/FloatingActions";
+import FloatingLanguage from "@/components/layout/FloatingLanguage";
 import CookieConsent from "@/components/layout/CookieConsent";
 
 export default function StorefrontLayout() {
@@ -15,6 +16,7 @@ export default function StorefrontLayout() {
       </main>
       <Footer />
       <FloatingActions />
+      <FloatingLanguage />
       <CookieConsent />
     </div>
   );
