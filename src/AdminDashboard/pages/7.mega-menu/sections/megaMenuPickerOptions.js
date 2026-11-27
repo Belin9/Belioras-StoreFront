@@ -3,16 +3,10 @@ import { LABELS, matchesTarget } from "@/utils/menuTargets";
 
 const SUBCAT_PREFIX = "subcat:";
 
-/** A category's own Subcategories, as pickable "kinds" — Shop by Category,
-    Shop by Occasion… — scoped to whichever category is currently picked in
-    "Only in". Empty until a category with Subcategories is chosen. */
-function subcategoryKinds(categories, categoryId) {
-  const category = categories.find((c) => c.id === categoryId);
-  return (category?.subcategories ?? []).map((s) => ({ id: `${SUBCAT_PREFIX}${s.id}`, label: s.name }));
-}
-
-/** A top-level item shows something broad; a link can show anything but a single product. */
-export function kindsFor(mode, categories = [], categoryId = "") {
+/** A top-level item shows something broad; a link can show anything but a single
+    product. A category's own types (Hair › Signature Braids…) are chosen inside
+    "Category", once that category is picked — see subcategoriesOf/typesFor. */
+export function kindsFor(mode) {
   if (mode === "item") {
     return [
       { id: "all", label: "Everything" },
@@ -22,40 +16,47 @@ export function kindsFor(mode, categories = [], categoryId = "") {
   }
   return [
     { id: "category", label: "Category" },
-    ...subcategoryKinds(categories, categoryId),
     { id: "color", label: "Colour" },
     { id: "label", label: "Label" },
   ];
 }
 
-/** Filters can combine several values, such as two colours, or two types
-    within the same Subcategory. */
+/** The Subcategories of a category that have types to pick (Hair, Latest Arrivals…). */
+export function subcategoriesOf(categories = [], categoryId = "") {
+  const category = categories.find((c) => c.id === categoryId);
+  return (category?.subcategories ?? []).filter((s) => (s.types ?? []).length);
+}
+
+/** One Subcategory's types, as options. */
+export function typesFor(categories = [], categoryId = "", subId = "") {
+  const sub = categories.find((c) => c.id === categoryId)?.subcategories?.find((s) => s.id === subId);
+  return (sub?.types ?? []).map((t) => ({ value: t.id, name: t.name }));
+}
+
+/** Colour filters can combine several values, such as two colours. */
 export function isMulti(kind) {
-  return kind === "color" || String(kind).startsWith(SUBCAT_PREFIX);
+  return kind === "color";
 }
 
-/** Kinds that can be narrowed to one category. A Subcategory kind is always
-    scoped — it belongs to exactly one category by definition — so its "Only
-    in" is fixed rather than optional, but it still renders through the same
-    field. */
+/** Kinds that can be narrowed to one category. */
 export function isScoped(kind) {
-  return kind === "color" || kind === "label" || String(kind).startsWith(SUBCAT_PREFIX);
+  return kind === "color" || kind === "label";
 }
 
-export function optionsFor(kind, { categories = [], taxonomy = {}, category = "" }) {
+export function optionsFor(kind, { categories = [], taxonomy = {} }) {
   if (kind === "category") return categories.map((c) => ({ value: c.id, name: c.name }));
   if (kind === "label") return Object.entries(LABELS).map(([value, name]) => ({ value, name }));
-  if (String(kind).startsWith(SUBCAT_PREFIX)) {
-    const subId = kind.slice(SUBCAT_PREFIX.length);
-    const sub = categories.find((c) => c.id === category)?.subcategories?.find((s) => s.id === subId);
-    return (sub?.types ?? []).map((t) => ({ value: t.id, name: t.name }));
-  }
   return (taxonomy[kind]?.values ?? []).map((v) => ({ value: v.id, name: v.name ?? v.id, hex: v.hex }));
 }
 
 /** The picker's state -> a target, or null while nothing is chosen. */
-export function targetFrom({ kind, values = [], category, newOnly }) {
+export function targetFrom({ kind, values = [], category, sub = "", types = [], newOnly }) {
   if (kind === "all") return { kind: "all" };
+  // A category narrowed to some of its types is stored as that Subcategory's
+  // filter, scoped to the category — the same shape the storefront reads.
+  if (kind === "category" && values[0] && sub && types.length) {
+    return { kind: "filter", dimension: `subcat:${sub}`, values: [...types], category: values[0], ...(newOnly ? { newOnly: true } : {}) };
+  }
   if (!values.length) return null;
 
   const onlyNew = newOnly ? { newOnly: true } : {};
@@ -63,18 +64,14 @@ export function targetFrom({ kind, values = [], category, newOnly }) {
 
   if (kind === "category") return { kind, id: values[0], ...onlyNew };
   if (kind === "label") return { kind, id: values[0], ...scope };
-  if (String(kind).startsWith(SUBCAT_PREFIX)) {
-    if (!category) return null; // a Subcategory filter is always scoped to its own category
-    return { kind: "filter", dimension: kind, values, ...scope };
-  }
   return { kind: "filter", dimension: kind, values, ...scope };
 }
 
 /** A stored target -> the picker's state, so editing opens on what is there. */
 export function stateFrom(target, defaultCategory = "") {
-  if (!target) return { kind: null, values: [], category: defaultCategory, newOnly: false };
+  if (!target) return { kind: null, values: [], category: defaultCategory, sub: "", types: [], newOnly: false };
 
-  const base = { category: target.category ?? "", newOnly: Boolean(target.newOnly) };
+  const base = { category: target.category ?? "", sub: "", types: [], newOnly: Boolean(target.newOnly) };
   switch (target.kind) {
     case "all":
       return { ...base, kind: "all", values: ["all"] };
@@ -83,6 +80,17 @@ export function stateFrom(target, defaultCategory = "") {
     case "label":
       return { ...base, kind: "label", values: [target.id] };
     case "filter":
+      if (String(target.dimension).startsWith(SUBCAT_PREFIX)) {
+        // Opens on Category › its Subcategory › the chosen types.
+        return {
+          ...base,
+          kind: "category",
+          values: target.category ? [target.category] : [],
+          category: "",
+          sub: target.dimension.slice(SUBCAT_PREFIX.length),
+          types: [...(target.values ?? [])],
+        };
+      }
       return { ...base, kind: target.dimension, values: [...(target.values ?? [])] };
     default:
       return { ...base, kind: null, values: [] };

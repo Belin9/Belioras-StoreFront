@@ -9,7 +9,7 @@ import { cn } from "@/utils/cn";
 import { targetExists } from "@/utils/menuTargets";
 import { describeTarget, suggestLabel } from "@/utils/menuTargetText";
 import MegaMenuOptionList from "./MegaMenuOptionList";
-import { countFor, isMulti, isScoped, kindsFor, optionsFor, piecesText, stateFrom, targetFrom } from "./megaMenuPickerOptions";
+import { countFor, isMulti, isScoped, kindsFor, optionsFor, piecesText, stateFrom, subcategoriesOf, targetFrom, typesFor } from "./megaMenuPickerOptions";
 
 const TITLES = { item: ["New menu item", "What this menu item shows"], link: ["Add a link", "Change this link"] };
 
@@ -18,17 +18,16 @@ const TITLES = { item: ["New menu item", "What this menu item shows"], link: ["A
  * typed but the name, and the name is suggested. Remount with a changing `key`.
  */
 export default function MegaMenuLinkPicker({ open, mode = "link", initial = null, defaultCategory = "", lookups, addressFor, onClose, onSave }) {
+  const kinds = kindsFor(mode);
   const [state, setState] = useState(() => {
-    const initialKinds = kindsFor(mode, lookups.categories, defaultCategory);
     const s = stateFrom(initial?.target, defaultCategory);
-    return { ...s, kind: initialKinds.some((k) => k.id === s.kind) ? s.kind : initialKinds[0].id };
+    const kind = kinds.some((k) => k.id === s.kind) ? s.kind : kinds[0].id;
+    // A new link under a category's menu item starts inside that category.
+    const values = !initial && kind === "category" && mode === "link" && defaultCategory ? [defaultCategory] : s.values;
+    return { ...s, kind, values };
   });
   const [label, setLabel] = useState(initial?.label ?? "");
   const [touched, setTouched] = useState(Boolean(initial?.label));
-
-  // A category's own Subcategories only exist within that category, so the
-  // kind list itself depends on "Only in" — recomputed live, not once at open.
-  const kinds = kindsFor(mode, lookups.categories, state.category);
 
   const target = targetFrom(state);
   const name = touched ? label : target ? suggestLabel(target, lookups) : "";
@@ -38,19 +37,25 @@ export default function MegaMenuLinkPicker({ open, mode = "link", initial = null
   const canNewOnly = mode === "link" && !(state.kind === "label" && state.values[0] === "new");
   const total = countFor(target, lookups.products);
 
-  const setKind = (kind) => setState((s) => ({ ...s, kind, values: kind === "all" ? ["all"] : [] }));
-  const setCategory = (category) =>
-    setState((s) => {
-      const nextKinds = kindsFor(mode, lookups.categories, category);
-      const kind = nextKinds.some((k) => k.id === s.kind) ? s.kind : nextKinds[0].id;
-      return { ...s, category, kind, values: kind === s.kind ? s.values : kind === "all" ? ["all"] : [] };
-    });
+  // Within "Category", a link can narrow to some of that category's types.
+  const pickedCategory = state.kind === "category" && mode === "link" ? state.values[0] : "";
+  const subs = pickedCategory ? subcategoriesOf(lookups.categories, pickedCategory) : [];
+  const categoryName = lookups.categories.find((c) => c.id === pickedCategory)?.name ?? "";
+
+  const setKind = (kind) => setState((s) => ({ ...s, kind, values: kind === "all" ? ["all"] : [], sub: "", types: [] }));
+  const setCategory = (category) => setState((s) => ({ ...s, category }));
   const pick = (value) =>
     setState((s) => ({
       ...s,
       values: multi ? (s.values.includes(value) ? s.values.filter((v) => v !== value) : [...s.values, value]) : [value],
+      // A different category has different types.
+      ...(s.kind === "category" && s.values[0] !== value ? { sub: "", types: [] } : {}),
     }));
-  const countOf = (value) => countFor(targetFrom({ ...state, values: [value] }), lookups.products);
+  const setSub = (sub) => setState((s) => ({ ...s, sub, types: [] }));
+  const pickType = (value) =>
+    setState((s) => ({ ...s, types: s.types.includes(value) ? s.types.filter((v) => v !== value) : [...s.types, value] }));
+  const countOf = (value) => countFor(targetFrom({ ...state, values: [value], sub: "", types: [] }), lookups.products);
+  const typeCountOf = (value) => countFor(targetFrom({ ...state, types: [value] }), lookups.products);
 
   return (
     <Modal open={open} onClose={onClose} title={TITLES[mode][initial ? 1 : 0]} width="max-w-2xl">
@@ -81,16 +86,44 @@ export default function MegaMenuLinkPicker({ open, mode = "link", initial = null
         {state.kind !== "all" && (
           <div>
             <p className="input-label">{multi ? "Choose one or more" : "Choose one"}</p>
-            <MegaMenuOptionList options={optionsFor(state.kind, { ...lookups, category: state.category })} selected={state.values} multi={multi} countOf={countOf} onPick={pick} />
+            <MegaMenuOptionList options={optionsFor(state.kind, lookups)} selected={state.values} multi={multi} countOf={countOf} onPick={pick} />
+          </div>
+        )}
+
+        {subs.length > 0 && (
+          <div>
+            <p className="input-label">Narrow to a type (optional)</p>
+            <div role="tablist" aria-label={`Types in ${categoryName}`} className="mb-3 flex flex-wrap gap-x-5 gap-y-1 border-b border-umber-50">
+              {[{ id: "", name: `All of ${categoryName}` }, ...subs].map((s) => (
+                <button
+                  key={s.id || "all"}
+                  type="button"
+                  role="tab"
+                  aria-selected={state.sub === s.id}
+                  onClick={() => setSub(s.id)}
+                  className={cn(
+                    "-mb-px min-h-9 border-b-2 text-[12px] tracking-wide transition-colors",
+                    state.sub === s.id ? "border-espresso text-espresso" : "border-transparent text-espresso-soft hover:text-espresso",
+                  )}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
+            {state.sub ? (
+              <MegaMenuOptionList options={typesFor(lookups.categories, pickedCategory, state.sub)} selected={state.types} multi countOf={typeCountOf} onPick={pickType} />
+            ) : (
+              <p className="text-[12px] text-espresso-soft">Shows everything in {categoryName}. Choose a group above to pick types, such as {subs[0].types[0]?.name}.</p>
+            )}
           </div>
         )}
 
         {(scoped || canNewOnly) && (
           <div className="grid items-end gap-4 sm:grid-cols-2">
             {scoped && (
-              <Field label="Only in" helper={state.kind.startsWith("subcat:") ? "This group belongs to one category." : undefined}>
-                <select value={state.category} onChange={(e) => setCategory(e.target.value)} disabled={state.kind.startsWith("subcat:")}>
-                  {!state.kind.startsWith("subcat:") && <option value="">Any category</option>}
+              <Field label="Only in">
+                <select value={state.category} onChange={(e) => setCategory(e.target.value)}>
+                  <option value="">Any category</option>
                   {lookups.categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
