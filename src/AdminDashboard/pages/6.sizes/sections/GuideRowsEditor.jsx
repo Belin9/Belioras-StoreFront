@@ -1,5 +1,5 @@
 /* Admin Dashboard Page: Sizes - GuideRowsEditor */
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import IconAction from "@/AdminDashboard/components/IconAction";
@@ -22,6 +22,14 @@ export default function GuideRowsEditor({ columns, rows, onChange }) {
       }),
     );
   const addRow = () => onChange([...rows, emptyRow(columns)]);
+  // Rows show to shoppers in this order, so they can be moved.
+  const moveRow = (i, delta) => {
+    const j = i + delta;
+    if (j < 0 || j >= rows.length) return;
+    const next = [...rows];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
 
   return (
     <div className="border border-umber-50">
@@ -34,7 +42,7 @@ export default function GuideRowsEditor({ columns, rows, onChange }) {
                   {c.label}
                 </th>
               ))}
-              <th scope="col" className="w-10" />
+              <th scope="col" className="w-28"><span className="sr-only">Order and remove</span></th>
             </tr>
           </thead>
           <tbody>
@@ -46,7 +54,11 @@ export default function GuideRowsEditor({ columns, rows, onChange }) {
                   </td>
                 ))}
                 <td className="px-1">
-                  <IconAction label={`Remove row ${i + 1}`} icon={Trash2} destructive onClick={() => onChange(rows.filter((_, j) => j !== i))} />
+                  <div className="flex items-center justify-end">
+                    <IconAction label={`Move row ${i + 1} up`} icon={ChevronUp} disabled={i === 0} onClick={() => moveRow(i, -1)} />
+                    <IconAction label={`Move row ${i + 1} down`} icon={ChevronDown} disabled={i === rows.length - 1} onClick={() => moveRow(i, 1)} />
+                    <IconAction label={`Remove row ${i + 1}`} icon={Trash2} destructive onClick={() => onChange(rows.filter((_, j) => j !== i))} />
+                  </div>
                 </td>
               </tr>
             ))}
