@@ -44,13 +44,13 @@ export default function ProductFormCare({ register, values, setValue }) {
           <button
             type="button"
             onClick={() => setPicking(true)}
-            className="inline-flex min-h-9 items-center gap-2 border border-dashed border-umber-100 px-3 text-[11px] uppercase tracking-[0.14em] text-espresso-soft transition-colors hover:border-espresso hover:text-espresso"
+            className="inline-flex min-h-9 items-center gap-2 border border-dashed border-umber-100 px-3 text-[12px] font-medium text-espresso-soft transition-colors hover:border-espresso hover:text-espresso"
           >
             <Plus className="size-3.5" aria-hidden="true" />
             {chosen.length ? "Edit care" : "Add care instructions"}
           </button>
           {!showNote && (
-            <button type="button" onClick={() => setNoteOpen(true)} className="ml-1 text-[11px] uppercase tracking-[0.14em] text-gold-800 underline-offset-4 hover:underline">
+            <button type="button" onClick={() => setNoteOpen(true)} className="ml-1 text-[12px] font-medium text-gold-800 underline-offset-4 hover:underline">
               Add a note
             </button>
           )}

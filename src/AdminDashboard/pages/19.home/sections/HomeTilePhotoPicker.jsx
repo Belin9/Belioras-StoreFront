@@ -32,7 +32,7 @@ export default function HomeTilePhotoPicker({ open, tile, target, products, onCl
     <Modal open={open} onClose={onClose} title={`Photo for ${tile.name || "this tile"}`} width="max-w-3xl">
       {product ? (
         <div className="space-y-4">
-          <button type="button" onClick={() => setProduct(null)} className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-espresso-soft transition-colors hover:text-espresso">
+          <button type="button" onClick={() => setProduct(null)} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-espresso-soft transition-colors hover:text-espresso">
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             All pieces
           </button>

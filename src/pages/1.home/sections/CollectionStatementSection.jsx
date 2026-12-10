@@ -16,7 +16,9 @@ export default function CollectionStatementSection() {
   if (s.show === false) return null;
   const pick = (value, key, fallback) => (value?.trim() ? value : t(key, fallback));
 
-  const titleLines = pick(s.title, "home.heroTitle", "Quiet Luxury,\nWorn Loudly.").split("\n");
+  // Its own wording by default, not the hero's: the two sit one above the
+  // other, so sharing a headline made the page repeat itself.
+  const titleLines = pick(s.title, "home.statementTitle", "Chosen by hand.\nWorn with intent.").split("\n");
 
   return (
     <section className="bg-ivory-50" aria-labelledby="collection-statement">
@@ -37,7 +39,7 @@ export default function CollectionStatementSection() {
         </h2>
 
         <p className="mx-auto mt-6 max-w-xl text-sm tracking-wide text-espresso-soft md:text-base">
-          {pick(s.text, "home.heroSub", "Considered silhouettes in cashmere, silk and wool — cut for the modern wardrobe.")}
+          {pick(s.text, "home.statementText", "Evening dresses, signature hair and finishing pieces, selected in our atelier for confident women.")}
         </p>
 
         <Link

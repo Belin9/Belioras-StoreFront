@@ -8,7 +8,7 @@ import { useToast } from "@/context/ToastContext";
 import { cn } from "@/utils/cn";
 import HomeTilePhotoPicker from "./HomeTilePhotoPicker";
 
-const ACTION = "inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] transition-colors disabled:pointer-events-none disabled:opacity-40";
+const ACTION = "inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40";
 
 /** One home page tile: its photo, name, tagline and the menu page it opens. */
 export default function HomeTileCard({ tile, index, total, pages, products, editable, onChange, onMove, onRemove }) {

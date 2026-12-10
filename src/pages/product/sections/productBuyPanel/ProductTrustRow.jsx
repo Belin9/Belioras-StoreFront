@@ -15,11 +15,12 @@ export default function ProductTrustRow() {
   if (!lines.length) return null;
 
   return (
-    <ul className="mt-6 space-y-2.5">
+    // Quiet reassurance, not a second headline: sentence case, two columns.
+    <ul className="mt-6 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
       {lines.map((l, i) => {
         const Icon = TRUST_ICONS[l.icon] ?? Star;
         return (
-          <li key={i} className="flex items-center gap-3 text-[12px] uppercase tracking-[0.12em] text-espresso">
+          <li key={i} className="flex items-center gap-2.5 text-[13px] text-espresso-soft">
             <Icon className="size-4 shrink-0 text-espresso-soft" strokeWidth={1.5} aria-hidden="true" />
             {l.text}
           </li>

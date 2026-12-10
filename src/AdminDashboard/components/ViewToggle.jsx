@@ -21,7 +21,7 @@ export default function ViewToggle({ value, onChange }) {
             aria-checked={on}
             onClick={() => onChange(v.id)}
             className={cn(
-              "flex h-9 items-center gap-1.5 px-3 text-[11px] uppercase tracking-[0.14em] transition-colors",
+              "flex h-9 items-center gap-1.5 px-3 text-[12px] font-medium transition-colors",
               on ? "bg-espresso text-ivory-50" : "text-espresso-soft hover:text-espresso",
             )}
           >

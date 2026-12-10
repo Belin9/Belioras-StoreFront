@@ -24,7 +24,7 @@ export default function ProductFormPublish({ isEdit, status, submitting, hasDraf
       </div>
 
       {hasDraft && (
-        <button type="button" onClick={onDiscardDraft} className="mt-3 text-[11px] uppercase tracking-[0.14em] text-espresso-soft underline underline-offset-4 transition-colors hover:text-error">
+        <button type="button" onClick={onDiscardDraft} className="mt-3 text-[12px] font-medium text-espresso-soft underline underline-offset-4 transition-colors hover:text-error">
           Discard draft
         </button>
       )}

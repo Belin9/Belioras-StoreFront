@@ -16,7 +16,7 @@ export default function ProductFormSizes({ category, taxonomy, sizes, onChange }
       <div className="flex items-baseline justify-between gap-4">
         <p className="input-label">Sizes</p>
         {offered.length > 0 && (
-          <div className="flex gap-4 text-[11px] uppercase tracking-[0.14em]">
+          <div className="flex gap-4 text-[12px] font-medium">
             <button type="button" onClick={() => onChange(offered)} className="text-gold-700 transition-colors hover:text-espresso">
               Select all
             </button>

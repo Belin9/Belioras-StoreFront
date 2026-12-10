@@ -76,7 +76,7 @@ export default function GuidesPanel() {
         <button
           type="button"
           onClick={() => setConfirmReset(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-espresso-soft transition-colors hover:text-error"
+          className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-espresso-soft transition-colors hover:text-error"
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
           Reset to defaults

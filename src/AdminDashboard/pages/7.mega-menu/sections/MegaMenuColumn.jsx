@@ -66,7 +66,7 @@ export default function MegaMenuColumn({ root, section, index, total, editor, lo
         <button
           type="button"
           onClick={() => onPick({ mode: "link", rootId: root.id, sectionId: section.id })}
-          className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-gold-700 transition-colors hover:text-espresso"
+          className="inline-flex items-center gap-1.5 text-[12px] font-medium text-gold-700 transition-colors hover:text-espresso"
         >
           <Plus className="size-3.5" aria-hidden="true" />
           Add link

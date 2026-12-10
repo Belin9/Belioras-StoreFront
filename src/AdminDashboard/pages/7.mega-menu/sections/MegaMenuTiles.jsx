@@ -7,7 +7,7 @@ import { useToast } from "@/context/ToastContext";
 import { resolveTile } from "@/services/catalog/navigationApi";
 import { describeTarget } from "@/utils/menuTargetText";
 
-const ACTION = "text-[11px] uppercase tracking-[0.14em] transition-colors";
+const ACTION = "text-[12px] font-medium transition-colors";
 
 /** Up to two photo tiles shown beside the links, on wide screens. */
 export default function MegaMenuTiles({ root, editor, lookups, onPick }) {

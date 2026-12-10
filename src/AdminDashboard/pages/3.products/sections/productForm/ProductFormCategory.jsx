@@ -65,7 +65,7 @@ export default function ProductFormCategory({ categories, value, tags, onChange,
                       <button
                         type="button"
                         onClick={() => setActiveSub(null)}
-                        className="mb-2.5 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-gold-700 transition-colors hover:text-espresso"
+                        className="mb-2.5 inline-flex items-center gap-1 text-[12px] font-medium text-gold-700 transition-colors hover:text-espresso"
                       >
                         <ChevronLeft className="size-3.5" aria-hidden="true" />
                         {activeSubcategory.name}
@@ -114,7 +114,7 @@ export default function ProductFormCategory({ categories, value, tags, onChange,
       <button
         type="button"
         onClick={() => setDialog((d) => ({ open: true, n: d.n + 1 }))}
-        className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-gold-700 transition-colors hover:text-espresso"
+        className="inline-flex items-center gap-2 text-[12px] font-medium text-gold-700 transition-colors hover:text-espresso"
       >
         <Plus className="size-3.5" aria-hidden="true" />
         New category

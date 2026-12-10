@@ -3,8 +3,8 @@
 // The brands' own artwork, kept because a shopper scans for the logo they
 // recognise and a wordmark does not carry the same reassurance. What changed
 // is the frame around it: square corners and a hairline instead of a rounded,
-// shadowed card, so six saturated chips sit inside the house style rather
-// than on top of it.
+// shadowed card, and the marks rest in greyscale, taking their colour on
+// hover, so six saturated chips don't break the footer's palette.
 function Chip({ label, bg = "#FFFFFF", children }) {
   return (
     <li>
@@ -12,7 +12,7 @@ function Chip({ label, bg = "#FFFFFF", children }) {
         role="img"
         aria-label={label}
         viewBox="0 0 48 30"
-        className="h-7 w-auto shadow-[0_0_0_1px_rgba(18,7,0,0.10)] sm:h-8"
+        className="h-7 w-auto shadow-[0_0_0_1px_rgba(18,7,0,0.10)] grayscale opacity-70 transition duration-300 hover:grayscale-0 hover:opacity-100 sm:h-8"
       >
         <title>{label}</title>
         <rect width="48" height="30" fill={bg} />

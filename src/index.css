@@ -170,10 +170,10 @@
   margin-inline: auto;
 }
 
-/* AnnouncementBar ticker — content is duplicated once, so -50% loops seamlessly */
-@keyframes marquee-left {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+/* AnnouncementBar: each message fades in as it takes its turn. */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* Skeleton shimmer — the gradient is 200% wide so it can travel across the
@@ -493,6 +493,32 @@
   }
   .dash-root .btn-primary:active {
     background-color: var(--color-espresso-600);
+  }
+
+  /* The dashboard is a working tool, not a storefront: quieter, denser
+     fields with hairline borders and sentence-case labels. The shop keeps
+     its larger touch-friendly fields. */
+  .dash-root .input {
+    height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    border-color: var(--color-umber-50);
+    border-radius: 2px;
+  }
+  .dash-root .input:hover:not(:disabled):not(:focus) {
+    border-color: var(--color-umber-100);
+  }
+  .dash-root textarea.input {
+    height: auto;
+    min-height: 80px;
+  }
+  .dash-root .input-label {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    color: var(--color-espresso-soft);
+    margin-bottom: 6px;
   }
 
   /* Cards */

@@ -61,6 +61,11 @@ export default function ProductPageReviews({ product }) {
     }
   };
 
+  // An empty "Reviews — none yet" block reads as an unloved product. Shoppers
+  // who can't write one see nothing until there is something to read; a
+  // signed-in shopper still gets the section, to leave the first.
+  if (loading || (count === 0 && !isAuthenticated && !submitted)) return null;
+
   return (
     <section className="mt-16 border-t border-umber-50 pt-10">
       <div className="flex flex-wrap items-center justify-between gap-4">

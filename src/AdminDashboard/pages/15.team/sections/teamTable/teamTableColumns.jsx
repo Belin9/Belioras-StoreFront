@@ -146,7 +146,7 @@ export function buildTeamColumns({ timeFmt, roles, lastSeen, signedInId, canMana
                   e.stopPropagation();
                   onStagePasswordReset(m);
                 }}
-                className="whitespace-nowrap text-[11px] uppercase tracking-[0.14em] text-espresso/45 transition-colors hover:text-espresso"
+                className="whitespace-nowrap text-[12px] font-medium text-espresso/45 transition-colors hover:text-espresso"
               >
                 Reset password
               </button>
@@ -158,7 +158,7 @@ export function buildTeamColumns({ timeFmt, roles, lastSeen, signedInId, canMana
                 onStageStatusChange({ user: m, status: suspended ? "active" : "suspended" });
               }}
               className={cn(
-                "whitespace-nowrap text-[11px] uppercase tracking-[0.14em] transition-colors",
+                "whitespace-nowrap text-[12px] font-medium transition-colors",
                 suspended ? "text-espresso/45 hover:text-espresso" : "text-espresso/45 hover:text-error",
               )}
             >

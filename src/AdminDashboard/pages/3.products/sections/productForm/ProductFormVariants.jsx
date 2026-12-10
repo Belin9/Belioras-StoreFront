@@ -127,7 +127,7 @@ export default function ProductFormVariants({
                 </div>
               );
             })}
-            <button type="button" onClick={() => setPicking((v) => !v)} aria-expanded={picking} className={`${CHIP} border-dashed border-umber-100 text-[11px] uppercase tracking-[0.14em] text-espresso-soft hover:border-espresso hover:text-espresso`}>
+            <button type="button" onClick={() => setPicking((v) => !v)} aria-expanded={picking} className={`${CHIP} border-dashed border-umber-100 text-[12px] font-medium text-espresso-soft hover:border-espresso hover:text-espresso`}>
               <Plus className="size-3.5" aria-hidden="true" />
               Add colour
             </button>
@@ -148,7 +148,7 @@ export default function ProductFormVariants({
                   {c.name}
                 </button>
               ))}
-              <button type="button" onClick={() => setDialog((d) => ({ open: true, n: d.n + 1 }))} className={`${CHIP} border-dashed border-umber-100 text-[11px] uppercase tracking-[0.14em] text-espresso-soft hover:border-espresso hover:text-espresso`}>
+              <button type="button" onClick={() => setDialog((d) => ({ open: true, n: d.n + 1 }))} className={`${CHIP} border-dashed border-umber-100 text-[12px] font-medium text-espresso-soft hover:border-espresso hover:text-espresso`}>
                 <Plus className="size-3.5" aria-hidden="true" />
                 New colour
               </button>

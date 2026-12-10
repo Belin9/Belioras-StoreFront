@@ -33,7 +33,7 @@ export default function DashFilterChips({ groups, value, onChange }) {
       <button
         type="button"
         onClick={() => onChange({})}
-        className="min-h-8 px-2 text-[11px] uppercase tracking-[0.14em] text-gold-700 transition-colors hover:text-espresso"
+        className="min-h-8 px-2 text-[12px] font-medium text-gold-700 transition-colors hover:text-espresso"
       >
         Clear all
       </button>

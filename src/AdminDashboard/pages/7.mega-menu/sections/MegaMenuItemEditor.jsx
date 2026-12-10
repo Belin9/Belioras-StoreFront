@@ -27,7 +27,7 @@ export default function MegaMenuItemEditor({ root, editor, lookups, onPick }) {
             <button
               type="button"
               onClick={() => onPick({ mode: "item", rootId: root.id, initial: root })}
-              className="shrink-0 text-[11px] uppercase tracking-[0.14em] text-gold-700 transition-colors hover:text-espresso"
+              className="shrink-0 text-[12px] font-medium text-gold-700 transition-colors hover:text-espresso"
             >
               Change
             </button>
@@ -47,7 +47,7 @@ export default function MegaMenuItemEditor({ root, editor, lookups, onPick }) {
           <button
             type="button"
             onClick={editor.addSection}
-            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-gold-700 transition-colors hover:text-espresso"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-gold-700 transition-colors hover:text-espresso"
           >
             <Plus className="size-3.5" aria-hidden="true" />
             Add column

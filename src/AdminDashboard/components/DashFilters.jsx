@@ -159,7 +159,7 @@ export default function DashFilters({ groups, value, onChange }) {
                 type="button"
                 onClick={() => onChange({})}
                 disabled={!active}
-                className="text-[11px] uppercase tracking-[0.14em] text-espresso-soft transition-colors hover:text-espresso disabled:opacity-40"
+                className="text-[12px] font-medium text-espresso-soft transition-colors hover:text-espresso disabled:opacity-40"
               >
                 Clear all
               </button>

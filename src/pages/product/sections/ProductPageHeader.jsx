@@ -11,12 +11,14 @@ export default function ProductPageHeader({ product }) {
   const cameFromWithinSite = location.key !== "default";
   const collectionPath = product?.collectionId ? `/${product.collectionId}` : "/shop";
 
+  // One way back per screen size: "Back" on phones, where the breadcrumb
+  // wraps and thumbs reach for it, and the breadcrumb on wider screens.
   return (
     <>
       <button
         type="button"
         onClick={() => (cameFromWithinSite ? navigate(-1) : navigate(collectionPath))}
-        className="group mb-6 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-espresso-soft transition-colors hover:text-espresso"
+        className="group mb-6 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-espresso-soft transition-colors hover:text-espresso lg:hidden"
       >
         <ArrowLeft
           className="size-4 transition-transform group-hover:-translate-x-0.5"
@@ -27,7 +29,7 @@ export default function ProductPageHeader({ product }) {
 
       <nav
         aria-label="Breadcrumb"
-        className="mb-8 text-[11px] uppercase tracking-widest text-espresso/40"
+        className="mb-8 hidden text-[11px] uppercase tracking-widest text-espresso/40 lg:block"
       >
         <Link to="/" className="transition-colors hover:text-espresso">
           Home

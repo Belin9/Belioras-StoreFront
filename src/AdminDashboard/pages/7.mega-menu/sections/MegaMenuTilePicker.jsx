@@ -54,7 +54,7 @@ export default function MegaMenuTilePicker({ open, initial = null, pages, lookup
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className={cn(
-                "border-r border-umber-50 px-4 py-2.5 text-[11px] uppercase tracking-[0.14em] last:border-r-0",
+                "border-r border-umber-50 px-4 py-2.5 text-[12px] font-medium last:border-r-0",
                 tab === t.id ? "bg-espresso text-ivory-50" : "text-espresso-soft hover:text-espresso",
               )}
             >
