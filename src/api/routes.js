@@ -128,6 +128,9 @@ export const routes = {
   orders: {
     checkout: "checkout",
     simulatePayment: "checkout/:id/simulate-payment",
+    paymentConfig: "checkout/payment-config",
+    pay: "checkout/:id/pay",
+    confirmPayment: "checkout/:id/confirm",
     list: "orders",
     one: "orders/:id",
     invoice: "orders/:id/invoice",
@@ -148,6 +151,8 @@ export const routes = {
   customers: "customers",
   transactions: "transactions",
   emails: "emails",
+  emailStatus: "emails/status",
+  emailRetry: "emails/:id/retry",
   settings: "settings",
 
   /** Photos and videos: one file per request, answered with its permanent URL. */

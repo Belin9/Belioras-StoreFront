@@ -11,6 +11,7 @@ import CatalogPage from "../pages/3.shop/CatalogPage";
 import ProductPage from "../pages/product/product";
 import CheckoutPage from "../pages/checkout/CheckoutPage";
 import CheckoutConfirmation from "../pages/checkout/Confirmation";
+import PaymentReturn from "../pages/checkout/PaymentReturn";
 import FAQPage from "../pages/FAQ/faq";
 import AboutUsPage from "../pages/customer-support/about-us";
 import ContactUsPage from "../pages/customer-support/contact-us";
@@ -50,6 +51,7 @@ export default function storefrontRoutes() {
       <Route path="/search" element={<SearchRedirect />} />
       {/* Guest checkout by design — demanding registration before a first purchase is a tried way to lose it. */}
       <Route path="/checkout" element={<CheckoutPage />} />
+      <Route path="/checkout/return" element={<PaymentReturn />} />
       <Route path="/checkout/confirmed/:id" element={<CheckoutConfirmation />} />
 
       <Route path="/faq" element={<FAQPage />} />

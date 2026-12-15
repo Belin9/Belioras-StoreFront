@@ -1,7 +1,7 @@
 /* Admin Dashboard Page: Orders - OrdersDetailModal */
 import { FileText, Mail, Send } from "lucide-react";
 
-import { EMAIL_TYPES, emailsForOrder } from "../../../../../services/notifications/emailsApi";
+import { EMAIL_STATUS, EMAIL_TYPES, emailsForOrder } from "../../../../../services/notifications/emailsApi";
 
 import Button from "../../../../../components/ui/Button";
 import StatusChip from "../../../../../components/ui/StatusChip";
@@ -105,7 +105,9 @@ export default function OrderDetailModal({
                     <Mail className="mt-0.5 size-3.5 shrink-0 text-espresso/40" aria-hidden="true" />
                     <span>
                       <span className="text-espresso">{EMAIL_TYPES[e.type]?.label ?? e.type}</span> · {dateFmt.format(new Date(e.createdAt))} · to {e.to} ·{" "}
-                      <span className="text-gold-800">queued until email is connected</span>
+                      <span className={e.status === "sent" ? "text-success" : e.status === "failed" ? "text-error" : "text-gold-800"}>
+                        {(EMAIL_STATUS[e.status]?.label ?? e.status).toLowerCase()}
+                      </span>
                     </span>
                   </li>
                 ))}

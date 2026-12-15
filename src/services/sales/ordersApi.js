@@ -100,6 +100,20 @@ export function simulatePayment(orderId, { method = "card", email } = {}) {
   return http.post(shopPath(routes.orders.simulatePayment, { id: orderId }), { method, email }, { realm: "customer" });
 }
 
+/** The Stripe page to pay an unpaid order on: `{ url }`. */
+export function startPayment(orderId, { email } = {}) {
+  return http.post(shopPath(routes.orders.pay, { id: orderId }), email ? { email } : {}, { realm: "customer" });
+}
+
+/** Back from Stripe: the server asks Stripe and answers `{ order, payment }`. */
+export function confirmPayment(orderId, { sessionId, email } = {}) {
+  return http.post(
+    shopPath(routes.orders.confirmPayment, { id: orderId }),
+    { ...(sessionId ? { sessionId } : {}), ...(email ? { email } : {}) },
+    { realm: "customer" },
+  );
+}
+
 /** What each line is worth after the order's discount, so a refund gives back what was paid for it. */
 const round2 = (n) => Math.round(n * 100) / 100;
 function paidShare(order, line) {

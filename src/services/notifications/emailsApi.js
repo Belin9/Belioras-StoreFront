@@ -7,16 +7,21 @@ import { getState, setState } from "../store/contentStore";
  * Every email Belioras sends, in one place: the server's outbox.
  *
  * Every flow that emails — orders, accounts, the newsletter, the contact form
- * — queues its message on the server, with the type, the recipient and the
- * facts the template needs. A mail provider (Postmark, Resend, SES…) will send
- * exactly these from a Belioras address; until it is connected the outbox is
- * the record of what would have gone, and the dashboard shows it.
+ * — queues its message on the server, which sends it through ZeptoMail from a
+ * Belioras address and records how it went: queued → sent, or failed (retried
+ * on its own a few times, then by hand from the outbox). Without a ZeptoMail
+ * token on the server nothing is sent and emails wait as queued.
  *
- * The server sends; the payment provider does not. Stripe's own receipt is
+ * The server sends; the payment provider does not. Its own receipt is
  * switched off so a customer gets one Belioras email, not two.
  */
-/** False until the backend's mailer is connected; the dashboard says so while it is. */
-export const EMAIL_CONNECTED = false;
+
+export { EMAIL_STATUS } from "@/utils/emailStatus";
+
+/** Whether the server can send email, as it last said. Null until asked. */
+export function emailConnected() {
+  return getState("emails").connected ?? null;
+}
 
 export const EMAIL_TYPES = {
   "order-confirmation": { label: "Order confirmation", audience: "Customer", when: "Payment succeeded (payment provider webhook). Includes the invoice." },
@@ -40,8 +45,11 @@ export const EMAIL_TYPES = {
  */
 export async function getEmails() {
   try {
-    const items = await http.get(resourcePath(routes.emails, "staff"), { realm: "staff" });
-    setState("emails", (state) => ({ ...state, items }), { silent: true });
+    const [items, status] = await Promise.all([
+      http.get(resourcePath(routes.emails, "staff"), { realm: "staff" }),
+      http.get(resourcePath(routes.emailStatus, "staff"), { realm: "staff" }).catch(() => null),
+    ]);
+    setState("emails", (state) => ({ ...state, items, connected: status?.connected ?? state.connected ?? null }), { silent: true });
   } catch {
     // Unreachable: show the last list this browser saw.
   }
@@ -51,4 +59,9 @@ export async function getEmails() {
 /** One order's emails, oldest first — for the order's own timeline. */
 export function emailsForOrder(orderId) {
   return getState("emails").items.filter((e) => e.orderId === orderId).slice().reverse();
+}
+
+/** Sends a failed email again. */
+export function retryEmail(id) {
+  return http.post(resourcePath(routes.emailRetry, "staff", { id }), undefined, { realm: "staff" });
 }

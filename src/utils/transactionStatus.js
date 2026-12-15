@@ -23,6 +23,7 @@ export function describeMethod(method) {
   const card = method.last4 ? `${BRANDS[method.brand] ?? method.brand} •• ${method.last4}` : null;
   if (method.type === "card") return card ?? "Card";
   if (method.type === "apple_pay") return card ? `Apple Pay · ${card}` : "Apple Pay";
+  if (method.type === "google_pay") return card ? `Google Pay · ${card}` : "Google Pay";
   if (method.type === "paypal") return "PayPal";
   if (method.type === "klarna") return "Klarna";
   return method.type;

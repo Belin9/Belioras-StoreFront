@@ -10,7 +10,7 @@ import { useToast } from "../../../context/ToastContext";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { cancelOrder, getAllOrders, refundOrder, sendReceipt, updateOrderStatus } from "../../../services/sales/ordersApi";
 import { getTransactions } from "../../../services/sales/transactionsApi";
-import { EMAIL_CONNECTED, getEmails } from "../../../services/notifications/emailsApi";
+import { emailConnected, getEmails } from "../../../services/notifications/emailsApi";
 import { Link } from "react-router-dom";
 import { ORDER_STATUS } from "../../../utils/orderStatus";
 import Button from "../../../components/ui/Button";
@@ -179,15 +179,28 @@ export default function DashOrders() {
         </Button>
       </DashHeaderActions>
 
-      {!EMAIL_CONNECTED && (emails ?? []).length > 0 && (
-        <p className="-mt-2 flex flex-wrap items-center gap-x-2 text-[12px] text-espresso-soft">
-          <Mail className="size-3.5 text-gold-700" aria-hidden="true" />
-          Email isn&rsquo;t connected yet, so customer emails are queued ({(emails ?? []).filter((e) => e.status === "queued").length}).
-          <Link to="/dashboard/activity?view=emails" className="font-semibold text-gold-800 underline underline-offset-4 hover:text-espresso">
-            View outbox
-          </Link>
-        </p>
-      )}
+      {(() => {
+        const list = emails ?? [];
+        const waiting = list.filter((e) => e.status === "queued").length;
+        const failed = list.filter((e) => e.status === "failed").length;
+        const message =
+          emailConnected() === false && waiting
+            ? `Email isn\u2019t connected on the server, so customer emails are waiting (${waiting}).`
+            : failed
+              ? `${failed} ${failed === 1 ? "email" : "emails"} could not be sent.`
+              : null;
+        return (
+          message && (
+            <p className="-mt-2 flex flex-wrap items-center gap-x-2 text-[12px] text-espresso-soft">
+              <Mail className="size-3.5 text-gold-700" aria-hidden="true" />
+              {message}
+              <Link to="/dashboard/activity?view=emails" className="font-semibold text-gold-800 underline underline-offset-4 hover:text-espresso">
+                View outbox
+              </Link>
+            </p>
+          )
+        );
+      })()}
 
       <OrdersAttention rows={rows} format={format} onReview={(t) => { setTab(t); clearSelection(); }} />
 
@@ -293,7 +306,7 @@ export default function DashOrders() {
           try {
             await sendReceipt(order.id);
             refresh();
-            toast(`Order confirmation for ${order.id} queued to ${order.email}. It sends once email is connected.`, "success");
+            toast(`Order confirmation for ${order.id} sent to ${order.email}.`, "success");
           } catch (err) {
             toast(err.message ?? "Could not queue that email.", "error");
           }

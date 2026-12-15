@@ -3,7 +3,8 @@ import { useLocation, useParams } from "react-router-dom";
 import { Check } from "lucide-react";
 
 import Button from "../../components/ui/Button";
-import { PAYMENTS_SIMULATED } from "../../services/sales/paymentsApi";
+import { getPaymentConfig } from "../../services/sales/paymentsApi";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import PageShell from "../../components/layout/PageShell";
 
 export default function CheckoutConfirmation() {
@@ -11,6 +12,7 @@ export default function CheckoutConfirmation() {
   const { state } = useLocation();
 
   const email = state?.email;
+  const { data: payments } = useAsyncData(getPaymentConfig, []);
 
   return (
     <PageShell eyebrow="Thank you" title="Payment received">
@@ -40,7 +42,8 @@ export default function CheckoutConfirmation() {
         <p className="mx-auto mt-8 max-w-md border-l-2 border-gold-500 py-3 pl-5 text-left text-[13px] leading-relaxed text-espresso-soft">
           <strong className="font-medium text-espresso">Your order is confirmed.</strong> The confirmation and your invoice
           are on their way to {email ?? "your email"}. We&rsquo;ll write again when it ships.
-          {PAYMENTS_SIMULATED && " (Test mode: payment was simulated and emails are queued until they are connected.)"}
+          {payments?.simulated && " (Test mode: payment was simulated.)"}
+          {payments?.testMode && " (Stripe test mode: nothing was charged.)"}
         </p>
 
         <p className="mt-6 text-[13px] text-espresso-soft">

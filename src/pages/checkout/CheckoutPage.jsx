@@ -15,7 +15,7 @@ import { useToast } from "../../context/ToastContext";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useScopedStorage } from "../../hooks/useScopedStorage";
 import { placeOrder as payAndPlace } from "../../services/sales/checkoutApi";
-import { PAYMENTS_SIMULATED, PAYMENT_METHODS } from "../../services/sales/paymentsApi";
+import { PAYMENT_METHODS, getPaymentConfig } from "../../services/sales/paymentsApi";
 import { cn } from "../../utils/cn";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { getProducts } from "../../services/catalog/productsApi";
@@ -36,6 +36,8 @@ export default function CheckoutPage() {
 
   const { data: settings } = useAsyncData(getSettings, [version]);
   const { data: catalog } = useAsyncData(getProducts, []);
+  const { data: payments } = useAsyncData(getPaymentConfig, []);
+  const onStripe = payments?.provider === "stripe";
   const [savedAddresses] = useScopedStorage("belioras:addresses", [], user?.id);
 
   const [coupon, setCoupon] = useState(null);
@@ -87,7 +89,7 @@ export default function CheckoutPage() {
     setPlacing(true);
     try {
 
-      const order = await payAndPlace({
+      const result = await payAndPlace({
         userId: user?.id ?? null,
         email: values.email.trim().toLowerCase(),
         name: values.name.trim(),
@@ -116,6 +118,11 @@ export default function CheckoutPage() {
           .join(", "),
       }, { method });
 
+      // On its way to Stripe: the bag stays until the payment is confirmed,
+      // and the button stays busy while the browser leaves.
+      if (result.redirecting) return;
+
+      const { order } = result;
       clear();
       toast(`Payment received. Order ${order.id} is confirmed.`, "success");
 
@@ -126,9 +133,9 @@ export default function CheckoutPage() {
         replace: true,
         state: { email: order.email },
       });
+      setPlacing(false);
     } catch (err) {
       toast(err.message ?? "Could not place that order.", "error");
-    } finally {
       setPlacing(false);
     }
   };
@@ -170,6 +177,11 @@ export default function CheckoutPage() {
 
           <section aria-labelledby="payment-heading" className="border border-umber-50 bg-ivory-50 p-6">
             <h2 id="payment-heading" className="font-display text-xl tracking-wide text-espresso">Payment</h2>
+            {onStripe ? (
+              <p className="mt-3 text-[14px] leading-relaxed text-espresso">
+                Card, Apple Pay, Google Pay, PayPal or Klarna — you choose on the next page.
+              </p>
+            ) : (
             <div role="radiogroup" aria-label="Payment method" className="mt-4 grid gap-2 sm:grid-cols-2">
               {PAYMENT_METHODS.map((m) => (
                 <button
@@ -188,11 +200,14 @@ export default function CheckoutPage() {
                 </button>
               ))}
             </div>
+            )}
             <p className="mt-4 flex items-start gap-2 text-[12px] leading-relaxed text-espresso-soft">
               <Lock className="mt-0.5 size-3.5 shrink-0 text-gold-700" aria-hidden="true" />
-              {PAYMENTS_SIMULATED
-                ? "Test mode: the payment is simulated and nothing is charged. When payments go live you pay on Stripe's or PayPal's secure page, and card details never touch this site."
-                : "You pay on our payment provider's secure page. Card details never touch this site."}
+              {onStripe
+                ? `You pay on Stripe's secure page; card details never touch this site.${payments?.testMode ? " Test mode: use a Stripe test card, nothing is charged." : ""}`
+                : payments?.simulated
+                  ? "Test mode: the payment is simulated and nothing is charged."
+                  : "You pay on our payment provider's secure page. Card details never touch this site."}
             </p>
           </section>
 

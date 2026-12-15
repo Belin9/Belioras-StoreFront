@@ -4,6 +4,7 @@ import { ORDER_STATUS, normalizeStatus } from "../../utils/orderStatus";
 import { TRANSACTION_STATUS } from "../../utils/transactionStatus";
 import { CAMPAIGN_STATUS, SUBSCRIBER_STATUS } from "../../utils/newsletterStatus";
 import { STOCK_LEVELS } from "../../utils/stockLevel";
+import { EMAIL_STATUS } from "../../utils/emailStatus";
 import { cn } from "../../utils/cn";
 
 const SETS = {
@@ -13,6 +14,7 @@ const SETS = {
   subscriber: SUBSCRIBER_STATUS,
   campaign: CAMPAIGN_STATUS,
   stock: STOCK_LEVELS,
+  email: EMAIL_STATUS,
 };
 
 export default function StatusChip({ status, kind = "order", className }) {

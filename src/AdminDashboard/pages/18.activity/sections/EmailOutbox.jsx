@@ -5,20 +5,24 @@ import { Mail } from "lucide-react";
 
 import { useLanguage } from "@/context/LanguageContext";
 import { useAsyncData } from "@/hooks/useAsyncData";
-import { EMAIL_TYPES, getEmails } from "@/services/notifications/emailsApi";
+import { useToast } from "@/context/ToastContext";
+import StatusChip from "@/components/ui/StatusChip";
+import { EMAIL_TYPES, emailConnected, getEmails, retryEmail } from "@/services/notifications/emailsApi";
 import DashSelect from "../../../components/DashSelect";
 import DashTable from "../../../components/DashTable";
 import DashToolbar from "../../../components/DashToolbar";
 
 /**
- * Every email the shop has sent, waiting for the backend's mailer. Nothing is
- * delivered from the browser; once email is connected the server sends these
- * — and everything after them — itself. Below, the full list of emails the
- * shop sends and what triggers each, for whoever builds the templates.
+ * Every email the shop has sent or is about to: the server sends each through
+ * ZeptoMail and records whether it went. A failed one says why and can be sent
+ * again. Below, the full list of emails the shop sends and what triggers each.
  */
 export default function EmailOutbox() {
   const { locale } = useLanguage();
-  const { data, loading } = useAsyncData(getEmails, []);
+  const [reload, setReload] = useState(0);
+  const { data, loading } = useAsyncData(getEmails, [reload]);
+  const { toast } = useToast();
+  const connected = emailConnected();
   const emails = useMemo(() => data ?? [], [data]);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
@@ -43,16 +47,48 @@ export default function EmailOutbox() {
         </span>
       ),
     },
-    { accessorKey: "status", header: "Status", cell: () => <span className="bg-gold-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-gold-800">Queued</span> },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => {
+        const e = row.original;
+        return (
+          <span className="flex flex-col items-start gap-1">
+            <StatusChip kind="email" status={e.status} />
+            {e.status === "failed" && e.error && <span className="max-w-xs text-[11px] leading-snug text-espresso-soft">{e.error}</span>}
+            {e.status === "failed" && (
+              <button
+                type="button"
+                className="text-[11px] font-semibold text-gold-800 underline underline-offset-4 hover:text-espresso"
+                onClick={async (ev) => {
+                  ev.stopPropagation();
+                  try {
+                    await retryEmail(e.id);
+                    toast(`Sending to ${e.to} again.`, "success");
+                    setReload((n) => n + 1);
+                  } catch (err) {
+                    toast(err.message ?? "Could not send it again.", "error");
+                  }
+                }}
+              >
+                Send again
+              </button>
+            )}
+          </span>
+        );
+      },
+    },
   ];
 
   return (
     <div className="space-y-5">
-      <p className="flex items-start gap-3 border border-umber-100 bg-ivory-50 px-4 py-3 text-[13px] leading-relaxed text-espresso-soft">
-        <Mail className="mt-0.5 size-4 shrink-0 text-gold-700" aria-hidden="true" />
-        Email isn&rsquo;t connected yet, so nothing below has been delivered. Each flow records its email here with everything the
-        template needs; once the backend&rsquo;s mailer is connected it sends them from a Belioras address.
-      </p>
+      {connected === false && (
+        <p className="flex items-start gap-3 border border-umber-100 bg-ivory-50 px-4 py-3 text-[13px] leading-relaxed text-espresso-soft">
+          <Mail className="mt-0.5 size-4 shrink-0 text-gold-700" aria-hidden="true" />
+          Email isn&rsquo;t connected on the server, so emails below are waiting. Once its ZeptoMail token is set they go out
+          from a Belioras address, oldest first.
+        </p>
+      )}
 
       <DashToolbar
         query={query}

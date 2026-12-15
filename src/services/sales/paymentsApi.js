@@ -1,17 +1,34 @@
 /* Payments */
+import { http } from "@/api/client";
+import { resourcePath, routes } from "@/api/routes";
 import { getState } from "../store/contentStore";
 
 /**
- * Payments are taken on the server: checkout's payment step is the server's
- * development stand-in for now (production refuses it), and refunds go
- * through the order's refund on the server. What stays here is the list of
- * methods the checkout offers, and `paymentsFor`, which the refund dialog
+ * Payments are taken on the server's side: with Stripe connected the shopper
+ * pays on Stripe's page; without it (development only) the server's stand-in
+ * charges at once. Refunds go through the order's refund on the server. What
+ * stays here is how the server takes payments (`getPaymentConfig`), the
+ * methods the stand-in offers, and `paymentsFor`, which the refund dialog
  * reads from the transactions the dashboard loaded.
  */
 
-/** True while payments are simulated. The storefront says so; switch off once a provider is connected. */
-export const PAYMENTS_SIMULATED = true;
+let config = null;
 
+/**
+ * How this server takes payments: `{ provider: "stripe" | null, simulated, testMode }`.
+ * Asked once per page load.
+ */
+export function getPaymentConfig() {
+  config ??= http
+    .get(resourcePath(routes.orders.paymentConfig, "customer"), { realm: "customer" })
+    .catch((err) => {
+      config = null;
+      throw err;
+    });
+  return config;
+}
+
+/** The stand-in's choices. On Stripe the shopper picks on Stripe's page. */
 export const PAYMENT_METHODS = [
   { id: "card", label: "Card", provider: "stripe", detail: "Visa, Mastercard, American Express" },
   { id: "paypal", label: "PayPal", provider: "paypal", detail: "Pay with your PayPal account" },
