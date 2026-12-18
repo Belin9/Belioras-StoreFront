@@ -23,6 +23,10 @@ const IDLE_TIMEOUT = 30 * 60 * 1000;
 /* IDLE WARNING */
 const IDLE_WARNING = 2 * 60 * 1000;
 
+
+/** The page behind the name in the sidebar: not a role section, open to everyone. */
+const ACCOUNT_ITEM = { id: "account", label: "Your account", description: "Your name, email and password, and where you are signed in." };
+
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useLocalStorage("belioras:dash:collapsed", false);
@@ -34,7 +38,9 @@ export default function DashboardLayout() {
 
   const segment = pathname.replace(/^\/dashboard\/?/, "").split("/")[0] || "overview";
 
-  const navItem = DASHBOARD_NAV_ITEMS.find((item) => item.id === segment);
+  // "Your account" is every signed-in person's own page, whatever their role.
+  const ownAccount = segment === "account";
+  const navItem = ownAccount ? ACCOUNT_ITEM : DASHBOARD_NAV_ITEMS.find((item) => item.id === segment);
   const title = navItem?.label ?? "Dashboard";
 
   // "Catalogue / Products / New": where in the dashboard this is, from the
@@ -44,7 +50,7 @@ export default function DashboardLayout() {
   // What this person's role allows on this section: nothing, a look, or changes.
   // "none" shows a refusal inside the shell; "view" shows the page with a note,
   // no main action in the header, and every write refused by the service.
-  const level = access(segment);
+  const level = ownAccount ? "edit" : access(segment);
   const firstAllowed = DASHBOARD_NAV_ITEMS.find((item) => access(item.id) !== "none");
 
   const trail = [

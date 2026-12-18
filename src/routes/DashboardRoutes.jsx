@@ -20,6 +20,7 @@ import {
   DashTeam,
   DashShipping,
   DashSettings,
+  DashAccount,
   DashReports,
   DashActivity,
 } from "../AdminDashboard/DashboardPages";
@@ -66,6 +67,8 @@ export default function dashboardRoutes() {
       <Route path="users" element={<Navigate to="/dashboard/customers" replace />} />
       <Route path="shipping" element={<DashShipping />} />
       <Route path="settings" element={<DashSettings />} />
+      {/* Everyone's own: name, email, password, sessions. */}
+      <Route path="account" element={<DashAccount />} />
     </Route>
 
     {/* Main App Routes - With navbar/footer */}

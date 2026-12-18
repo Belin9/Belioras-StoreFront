@@ -56,6 +56,7 @@ export const routes = {
     // and not a silent success.
     staffRole: "auth/staff/:id/role",
     staffStatus: "auth/staff/:id/status",
+    staffPasswordReset: "auth/staff/:id/password-reset",
   },
 
   /**

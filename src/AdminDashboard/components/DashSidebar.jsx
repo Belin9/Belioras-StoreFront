@@ -87,7 +87,7 @@ export default function DashSidebar({ badges = {}, isOpen, onClose, collapsed, o
 
         <SidebarNav groups={groups} badges={badges} collapsed={collapsed} onNavigate={onClose} />
 
-        <SidebarFooter user={user} collapsed={collapsed} />
+        <SidebarFooter user={user} collapsed={collapsed} onNavigate={onClose} />
       </aside>
     </>
   );

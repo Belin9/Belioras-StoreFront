@@ -13,7 +13,7 @@ import { ROLES } from "../../../utils/roles";
 import {
   createRole, deleteRole, getRoles, updateRole,
 } from "../../../services/auth/authApi";
-import { createStaff, listStaff, updateStaffRole, updateStaffStatus } from "../../../services/auth/authStaffApi";
+import { createStaff, listStaff, resetStaffPassword, updateStaffRole, updateStaffStatus } from "../../../services/auth/authStaffApi";
 import { lastSignIns } from "../../../services/auth/activityApi";
 import DashHeaderActions from "../../components/DashHeaderActions";
 import DashListToolbar from "../../components/DashListToolbar";
@@ -24,6 +24,7 @@ import RolesPanel from "./sections/roles/RolesPanel";
 import { buildTeamColumns } from "./sections/teamTable/teamTableColumns";
 import { CreateMemberDialog } from "./sections/teamTable/CreateMemberDialog";
 import { RoleChangeDialog, SuspendDialog } from "./sections/teamTable/TeamTableDialogs";
+import { ResetPasswordDialog } from "./sections/teamTable/ResetPasswordDialog";
 
 /**
  * Who works in the dashboard and what each of them can do. Members holds the
@@ -80,6 +81,7 @@ export default function DashTeam() {
   const [pendingRole, setPendingRole] = useState(null);
   const [pendingStatus, setPendingStatus] = useState(null);
   const [pendingDeleteRole, setPendingDeleteRole] = useState(null);
+  const [resetting, setResetting] = useState({ member: null, n: 0 });
   const [adding, setAdding] = useState({ open: false, n: 0 });
   const [editing, setEditing] = useState({ open: false, role: null, n: 0 });
   const [pageSize, setPageSize] = usePageSize("team");
@@ -174,6 +176,16 @@ export default function DashTeam() {
     return result;
   };
 
+  /**
+   * A temporary password for a colleague who forgot theirs. The row takes the
+   * server's answer, so it shows "Password pending" until they replace it.
+   */
+  const resetPassword = async (member) => {
+    const result = await resetStaffPassword(member.id);
+    patchMember(member.id, result.user);
+    return result;
+  };
+
   const saveRole = async (form) => {
     const role = editing.role;
     const saved = role ? await updateRole(role.id, form) : await createRole(form);
@@ -188,6 +200,7 @@ export default function DashTeam() {
         timeFmt, roles: roleList, lastSeen, signedInId: signedIn?.id, canManage,
         onStageRoleChange: setPendingRole,
         onStageStatusChange: setPendingStatus,
+        onStagePasswordReset: (member) => setResetting((r) => ({ member, n: r.n + 1 })),
       }),
     [timeFmt, roleList, lastSeen, signedIn?.id, canManage],
   );
@@ -271,6 +284,12 @@ export default function DashTeam() {
 
       <RoleChangeDialog pending={pendingRole} roles={roleList} onClose={() => setPendingRole(null)} onConfirm={applyRole} />
       <SuspendDialog pending={pendingStatus} onClose={() => setPendingStatus(null)} onConfirm={applyStatus} />
+      <ResetPasswordDialog
+        key={`reset-${resetting.n}`}
+        member={resetting.member}
+        onClose={() => setResetting((r) => ({ ...r, member: null }))}
+        onReset={resetPassword}
+      />
 
       {/* The real one: creates the account through the API. It replaces the
           invitation dialog, which is mock-backed and described a flow the server

@@ -12,7 +12,7 @@ function reachText(role) {
   return `${sections.length} ${sections.length === 1 ? "section" : "sections"}${edits ? ` · ${edits} to change` : " · view only"}`;
 }
 
-export function buildTeamColumns({ timeFmt, roles, lastSeen, signedInId, canManage, onStageRoleChange, onStageStatusChange }) {
+export function buildTeamColumns({ timeFmt, roles, lastSeen, signedInId, canManage, onStageRoleChange, onStageStatusChange, onStagePasswordReset }) {
   const roleOf = (id) => roles.find((r) => r.id === id);
   return [
     {
@@ -134,20 +134,37 @@ export function buildTeamColumns({ timeFmt, roles, lastSeen, signedInId, canMana
         // likely to be asked to put it back, and the fastest way back is the one
         // that cannot be reached by looking in the wrong place.
         const suspended = m.status === "suspended";
+        // The Administrator's password is theirs alone to reset ("Forgot
+        // password" by email); the server refuses it here too.
+        const resettable = !suspended && !roleOf(m.role)?.locked;
         return (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onStageStatusChange({ user: m, status: suspended ? "active" : "suspended" });
-            }}
-            className={cn(
-              "whitespace-nowrap text-[11px] uppercase tracking-[0.14em] transition-colors",
-              suspended ? "text-espresso/45 hover:text-espresso" : "text-espresso/45 hover:text-error",
+          <div className="flex items-center justify-end gap-4">
+            {resettable && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onStagePasswordReset(m);
+                }}
+                className="whitespace-nowrap text-[11px] uppercase tracking-[0.14em] text-espresso/45 transition-colors hover:text-espresso"
+              >
+                Reset password
+              </button>
             )}
-          >
-            {suspended ? "Restore access" : "Remove access"}
-          </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onStageStatusChange({ user: m, status: suspended ? "active" : "suspended" });
+              }}
+              className={cn(
+                "whitespace-nowrap text-[11px] uppercase tracking-[0.14em] transition-colors",
+                suspended ? "text-espresso/45 hover:text-espresso" : "text-espresso/45 hover:text-error",
+              )}
+            >
+              {suspended ? "Restore access" : "Remove access"}
+            </button>
+          </div>
         );
       },
     },

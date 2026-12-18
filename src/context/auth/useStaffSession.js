@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { accessFor, isAdminRole } from "@/utils/roles";
 import {
   changePassword as changePasswordRequest,
+  updateStaffProfile,
   onStaffTokenChange,
   staffLogin,
   staffLogout,
@@ -195,6 +196,14 @@ export function useStaffSession() {
     }
   }, []);
 
+  /** Saves this person's own name, email or phone, and adopts the server's answer. */
+  const updateProfile = useCallback(async (patch) => {
+    const updated = await updateStaffProfile(patch);
+    setUser(updated);
+    setCurrentStaff(updated);
+    return updated;
+  }, []);
+
   return useMemo(
     () => ({
       realm: REALM,
@@ -241,7 +250,8 @@ export function useStaffSession() {
       logout,
       logoutAll,
       changePassword,
+      updateProfile,
     }),
-    [user, role, mustChangePassword, busy, booting, bootError, retryBoot, login, logout, logoutAll, changePassword],
+    [user, role, mustChangePassword, busy, booting, bootError, retryBoot, login, logout, logoutAll, changePassword, updateProfile],
   );
 }

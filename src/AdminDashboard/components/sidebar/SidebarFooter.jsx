@@ -1,24 +1,33 @@
 /* Admin Dashboard: SidebarFooter */
-import { LogOut } from "lucide-react";
+import { Link } from "react-router-dom";
+import { LogOut, Settings } from "lucide-react";
 
 import Avatar from "../../../components/account/Avatar";
 import { useStaffSignOut } from "@/context/auth/useSignOut";
 import { cn } from "../../../utils/cn";
 
-export default function SidebarFooter({ user, collapsed }) {
+export default function SidebarFooter({ user, collapsed, onNavigate }) {
   const signOut = useStaffSignOut();
 
   return (
     <div className="shrink-0 border-t border-ivory-50/10 p-3">
-      <div className={cn("mb-2 flex items-center gap-3 px-1", collapsed && "lg:justify-center lg:px-0")}>
+      {/* Your own account: name, email, password. */}
+      <Link
+        to="/dashboard/account"
+        onClick={onNavigate}
+        title={collapsed ? "Your account" : "Your account: name, email and password"}
+        className={cn(
+          "liquid-row mb-2 flex items-center gap-3 px-1 py-1.5 transition-colors hover:bg-ivory-50/5",
+          collapsed && "lg:justify-center lg:px-0",
+        )}
+      >
         <Avatar user={user} size="sm" />
-        <div className={cn("min-w-0", collapsed && "lg:hidden")}>
-          {/* Reads the signed-in account rather than the hardcoded
-              "Admin User" it previously always showed. */}
+        <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
           <p className="truncate text-[13px] text-ivory-50">{user?.name ?? "Signed out"}</p>
           <p className="truncate text-[11px] text-ivory-50/45">{user?.email ?? "—"}</p>
         </div>
-      </div>
+        <Settings className={cn("size-3.5 shrink-0 text-ivory-50/40", collapsed && "lg:hidden")} strokeWidth={1.5} aria-hidden="true" />
+      </Link>
 
       <button
         type="button"

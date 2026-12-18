@@ -168,6 +168,25 @@ export async function changePassword({ currentPassword, newPassword } = {}) {
 }
 
 /**
+ * Updates the signed-in person's own name, email or phone. Changing the email
+ * needs `currentPassword`, which the server checks with the change itself.
+ * Returns the account as the server now holds it.
+ */
+export async function updateStaffProfile({ name, email, phone, currentPassword } = {}) {
+  const body = Object.fromEntries(Object.entries({ name, email, phone, currentPassword }).filter(([, v]) => v !== undefined));
+  return http.patch(path("me"), body, { realm: REALM });
+}
+
+/**
+ * Resets a colleague's forgotten password. The server picks a temporary
+ * password, returns it this once (`{ user, temporaryPassword }`), signs them
+ * out everywhere, and makes them choose their own at the next sign-in.
+ */
+export async function resetStaffPassword(id) {
+  return http.post(path("staffPasswordReset", id), null, { realm: REALM });
+}
+
+/**
  * Changes one member's role.
  *
  * Returns the server's updated account, so the caller settles its cache from
