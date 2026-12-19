@@ -1,6 +1,7 @@
 /* Page: Shop - ProductGrid */
 import { motion, AnimatePresence } from "motion/react";
 import ProductCard from "../../../components/storefront/ProductCard";
+import AskBellaLink from "../../../components/layout/chat/AskBellaLink";
 import { COLUMN_CLASSES, COLUMN_GAP_CLASSES } from "../../../utils/gridColumns";
 import { cn } from "../../../utils/cn";
 
@@ -34,6 +35,9 @@ function ProductGrid({ filtered, cols, loading, error, onClearFilters, hasActive
               Clear all filters
             </button>
           )}
+          <p className="mt-5 text-sm text-espresso-soft">
+            <AskBellaLink question="Help me find something">{(name) => `Or ask ${name} to help you find it`}</AskBellaLink>
+          </p>
         </div>
       ) : (
         <motion.div

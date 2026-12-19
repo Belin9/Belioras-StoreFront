@@ -17,7 +17,7 @@ import { audited } from "../auth/audited";
  */
 
 /** Settings sections newer than the server; sent once it returns them. */
-export const PENDING_SETTINGS = ["productPage", "home"];
+export const PENDING_SETTINGS = ["productPage", "home", "assistant"];
 
 function mirror(value, { notify = false } = {}) {
   const { inventory } = getState("settings");

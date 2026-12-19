@@ -45,6 +45,8 @@ export const DASHBOARD_NAV_GROUPS = [
       { id: "newsletter", label: "Newsletter", icon: "Mail", description: "Subscribers to the Belioras Letter, your campaigns and the welcome email." },
       // The photo tiles under "Explore the Collection" on the home page.
       { id: "home", label: "Home page", icon: "House", description: "The photo tiles under “Explore the Collection” on the home page." },
+      // The shopping assistant in the corner of the shop, and what shoppers asked her.
+      { id: "assistant", label: "Bella", icon: "Sparkles", description: "The shopping assistant in the corner of the shop: how she greets shoppers, and what they asked her." },
     ],
   },
   {

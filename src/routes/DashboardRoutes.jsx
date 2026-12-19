@@ -17,6 +17,7 @@ import {
   DashReviews,
   DashNewsletter,
   DashHome,
+  DashAssistant,
   DashTeam,
   DashShipping,
   DashSettings,
@@ -58,6 +59,7 @@ export default function dashboardRoutes() {
       <Route path="discounts" element={<DashDiscounts />} />
       <Route path="newsletter" element={<DashNewsletter />} />
       <Route path="home" element={<DashHome />} />
+      <Route path="assistant" element={<DashAssistant />} />
 
       {/* Access mgmt: grant control beside delivery history, enables super-admin promote. */}
       <Route path="team" element={<DashTeam />} />

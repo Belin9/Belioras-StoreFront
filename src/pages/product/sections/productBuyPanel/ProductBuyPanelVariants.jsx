@@ -8,6 +8,7 @@ import ProductBuyPanelSizes from "./ProductBuyPanelSizes";
 import { useUsualSize } from "./useUsualSize";
 import { useAsyncData } from "../../../../hooks/useAsyncData";
 import { getModels } from "../../../../services/catalog/modelsApi";
+import AskBellaLink from "../../../../components/layout/chat/AskBellaLink";
 
 export default function ProductBuyPanelVariants({
   product,
@@ -105,6 +106,12 @@ export default function ProductBuyPanelVariants({
 
       {/* One-size pieces (hair) have no size block; their guide is the
           Length & Texture Guide row under Add to bag. */}
+
+      <p className="mt-6 text-[12px] text-espresso-soft">
+        <AskBellaLink question={`Tell me more about the ${product.name}`} className="text-[12px]">
+          {(name) => `Questions about this piece? Ask ${name}`}
+        </AskBellaLink>
+      </p>
     </>
   );
 }

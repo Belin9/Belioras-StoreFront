@@ -1,22 +1,19 @@
-/* Layout Component: ChatWidget — the Belioras Concierge launcher and panel */
+/* Layout Component: ChatWidget — Bella's launcher and panel */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, MessageCircle, Send, X } from "lucide-react";
+import { ArrowRight, Send, X } from "lucide-react";
 
 import { useCurrency } from "../../../context/CurrencyContext";
+import { getProducts } from "../../../services/catalog/productsApi";
+import { logQuestion } from "../../../services/content/assistantQuestionsApi";
 import { cn } from "../../../utils/cn";
-import { ChatUnavailableError, sendChat, whatsappHref } from "./chatApi";
+import { forgetMemory, greetingFor, onAskBella, readMemory, remember } from "./bella";
+import { isPersonal, ruleReply } from "./bellaRules";
+import { sendChat, whatsappHref } from "./chatApi";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 const STORAGE_KEY = "belioras:chat";
 const MAX_CHARS = 1000;
-
-const STARTERS = ["How long does shipping take?", "How do returns work?", "Help me find a wig", "Which size should I choose?"];
-
-const UNAVAILABLE = {
-  busy: "I'm a little busy right now. Please try again in a moment",
-  unavailable: "Chat isn't available right now",
-};
 
 // sessionStorage can throw (private mode, blocked storage): the chat simply
 // starts fresh in that case.
@@ -37,8 +34,19 @@ function saveMessages(messages) {
   }
 }
 
+/** Bella's mark: a small crown over her initial, in the brand's gold. */
+export function BellaMark({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <path d="M6 8.5 8.5 11 12 6.5 15.5 11 18 8.5 17 13H7Z" />
+      <path d="M7.5 16.5h9" />
+      <path d="M9 19.5h6" />
+    </svg>
+  );
+}
+
 /** Round launcher button, rendered inside the bottom-right stack. */
-export function ChatLauncher({ open, onToggle, buttonRef }) {
+export function ChatLauncher({ open, onToggle, buttonRef, name = "Bella" }) {
   return (
     <button
       ref={buttonRef}
@@ -46,24 +54,29 @@ export function ChatLauncher({ open, onToggle, buttonRef }) {
       onClick={onToggle}
       aria-expanded={open}
       aria-controls="belioras-chat"
-      aria-label={open ? "Close chat" : "Chat with Belioras"}
-      title={open ? "Close chat" : "Chat with us"}
+      aria-label={open ? `Close the chat with ${name}` : `Ask ${name}, our shopping assistant`}
+      title={open ? "Close chat" : `Ask ${name}`}
       className="liquid-hover flex size-12 items-center justify-center rounded-full border border-gold-500/30 bg-espresso text-gold-400 shadow-large transition-colors hover:text-gold-300"
     >
-      {open ? <X className="liquid-icon size-5" aria-hidden="true" /> : <MessageCircle className="liquid-icon size-5" aria-hidden="true" />}
+      {open ? <X className="liquid-icon size-5" aria-hidden="true" /> : <BellaMark className="liquid-icon size-6" />}
     </button>
   );
 }
 
-/** The conversation panel. Bottom sheet on phones, a card beside the launcher on larger screens. */
-export function ChatPanel({ open, onClose, whatsapp }) {
-  const { format } = useCurrency();
+/**
+ * The conversation with Bella. Bottom sheet on phones, a card beside the
+ * launcher on larger screens. The AI answers when the site has it; otherwise,
+ * or whenever it can't, Bella answers from her own rules, so the shopper sees
+ * the same kind of reply either way.
+ */
+export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
   const [messages, setMessages] = useState(loadMessages);
+  const [memory, setMemory] = useState(readMemory);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const [problem, setProblem] = useState(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
+  const sendRef = useRef(null);
   const waHref = whatsappHref(whatsapp);
 
   useEffect(() => saveMessages(messages), [messages]);
@@ -74,7 +87,7 @@ export function ChatPanel({ open, onClose, whatsapp }) {
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [messages, sending, problem, open]);
+  }, [messages, sending, open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -83,6 +96,21 @@ export function ChatPanel({ open, onClose, whatsapp }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  async function answer(next, content) {
+    const known = readMemory();
+    const shopper = { name: known.name, size: known.size, lastProduct: known.lastProduct };
+    // Telling her a name or a size stays with the rules, which remember it on this device.
+    if (!isPersonal(content)) {
+      try {
+        return await sendChat(next, shopper);
+      } catch {
+        // The AI is off, slow or busy: her rules answer this one.
+      }
+    }
+    const products = await getProducts().catch(() => []);
+    return ruleReply(content, { products, bella, memory: known });
+  }
+
   async function send(text) {
     const content = text.trim().slice(0, MAX_CHARS);
     if (!content || sending) return;
@@ -90,167 +118,158 @@ export function ChatPanel({ open, onClose, whatsapp }) {
     const next = [...messages, { role: "user", content }];
     setMessages(next);
     setDraft("");
-    setProblem(null);
     setSending(true);
     try {
-      const { reply, products } = await sendChat(next);
-      setMessages((m) => [...m, { role: "assistant", content: reply, products }]);
-    } catch (err) {
-      setProblem(err instanceof ChatUnavailableError ? err.kind : "unavailable");
+      const out = await answer(next, content);
+      let mem = out.remember ? remember(out.remember) : readMemory();
+      if (out.products?.[0]) mem = remember({ lastProduct: out.products[0].name });
+      setMemory(mem);
+      logQuestion(content, out.answered);
+      setMessages((m) => [...m, { role: "assistant", content: out.reply, products: out.products, chips: out.chips, handoff: out.handoff }]);
+    } catch {
+      setMessages((m) => [...m, { role: "assistant", content: "Something went wrong on my side. Our team can help you personally.", handoff: true }]);
     } finally {
       setSending(false);
     }
   }
 
+  useEffect(() => {
+    sendRef.current = send;
+  });
+
+  // askBella("…") from any page opens the panel and sends the question.
+  useEffect(
+    () =>
+      onAskBella((question) => {
+        onOpen();
+        if (question) setTimeout(() => sendRef.current?.(question), 150);
+      }),
+    [onOpen],
+  );
+
+  const forget = () => {
+    forgetMemory();
+    setMemory({});
+    setMessages((m) => [...m, { role: "assistant", content: "Done. I've forgotten your name and size on this device." }]);
+  };
+
+  const lastIndex = messages.length - 1;
+  const closeOnPhone = () => window.matchMedia("(max-width: 639px)").matches && onClose();
+
   return (
     <section
       id="belioras-chat"
       role="dialog"
-      aria-label="Belioras Concierge chat"
+      aria-label={`Chat with ${bella.name}`}
       className={cn(
         open ? "flex" : "hidden",
         "fixed z-[70] flex-col overflow-hidden bg-ivory-50 text-espresso shadow-large",
         "inset-x-0 bottom-0 h-[85dvh] rounded-t-2xl border-t border-gold-500/20",
-        "sm:inset-x-auto sm:right-6 sm:h-[560px] sm:max-h-[calc(100dvh-8rem)] sm:w-[380px] sm:rounded-2xl sm:border",
+        "sm:inset-x-auto sm:right-6 sm:h-[600px] sm:max-h-[calc(100dvh-8rem)] sm:w-[400px] sm:rounded-2xl sm:border",
         "sm:bottom-[calc(5.5rem+var(--consent-bar-height,0px))]",
       )}
     >
-      <header className="flex items-center justify-between gap-3 bg-espresso px-5 py-4 text-ivory-50">
-        <div>
-          <p className="font-display text-lg tracking-wide">Belioras Concierge</p>
-          <p className="text-[11px] text-ivory-50/60">Here to help, any time</p>
+      <header className="flex items-center gap-3 bg-espresso px-5 py-4 text-ivory-50">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-gold-500/40 text-gold-400">
+          <BellaMark className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-lg leading-tight tracking-wide">{bella.name}</p>
+          <p className="text-[11px] text-ivory-50/60">Your Belioras stylist</p>
         </div>
-        <div className="flex items-center gap-1">
-          {waHref && (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[11px] uppercase tracking-[0.14em] text-[#25D366] hover:bg-ivory-50/10"
-            >
-              <WhatsAppIcon className="size-4" />
-              <span className="hidden sm:inline">Talk to a person</span>
-              <span className="sm:hidden">Person</span>
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close chat"
-            className="flex size-11 items-center justify-center rounded-full text-ivory-50/70 hover:bg-ivory-50/10 hover:text-ivory-50"
+        {waHref && (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[11px] uppercase tracking-[0.14em] text-[#25D366] hover:bg-ivory-50/10"
           >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
+            <WhatsAppIcon className="size-4" />
+            <span className="hidden sm:inline">Talk to a person</span>
+            <span className="sm:hidden">Person</span>
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close chat"
+          className="flex size-11 items-center justify-center rounded-full text-ivory-50/70 hover:bg-ivory-50/10 hover:text-ivory-50"
+        >
+          <X className="size-5" aria-hidden="true" />
+        </button>
       </header>
 
       <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
-        <Bubble role="assistant">
-          Welcome to Belioras. Ask me about shipping, returns or sizing, or tell me what you're looking for.
-        </Bubble>
+        <Bubble role="assistant">{greetingFor(bella, memory)}</Bubble>
 
-        {messages.length === 0 && (
-          <div className="flex flex-wrap gap-2">
-            {STARTERS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => send(s)}
-                className="rounded-full border border-gold-500/40 px-3 py-1.5 text-[12px] text-espresso transition-colors hover:border-gold-700 hover:text-gold-700"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
+        {messages.length === 0 && bella.chips.length > 0 && <Chips options={bella.chips} onPick={send} />}
 
         {messages.map((m, i) => (
-          <div key={i} className="space-y-2">
+          <div key={i} className="space-y-3">
             <Bubble role={m.role}>{m.content}</Bubble>
-            {m.products?.length > 0 && (
-              <ul className="space-y-2">
-                {m.products.slice(0, 3).map((p) => (
-                  <li key={p.slug}>
-                    <Link
-                      to={`/product/${p.slug}`}
-                      onClick={() => window.matchMedia("(max-width: 639px)").matches && onClose()}
-                      className="flex items-center gap-3 border border-umber-50 bg-white/60 p-2 transition-colors hover:border-gold-500"
-                    >
-                      {p.image && <img src={p.image} alt="" loading="lazy" className="size-14 shrink-0 object-cover" />}
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] text-espresso">{p.name}</span>
-                        <span className="block text-[12px] text-espresso-soft">
-                          {format(p.price)}
-                          {!p.inStock && " · Sold out"}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {m.products?.length > 0 && <ProductCards products={m.products} onFollow={closeOnPhone} />}
+            {m.handoff && <Handoff waHref={waHref} onFollow={onClose} />}
+            {i === lastIndex && !sending && m.chips?.length > 0 && <Chips options={m.chips} onPick={send} />}
           </div>
         ))}
 
         {sending && (
-          <p className="flex items-center gap-2 text-[12px] text-espresso-soft">
-            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            Concierge is typing…
-          </p>
-        )}
-
-        {problem && (
-          <div className="border border-gold-500/30 bg-gold-50 p-3 text-[13px] leading-relaxed text-espresso">
-            {UNAVAILABLE[problem]}.{" "}
-            {waHref ? (
-              <a href={waHref} target="_blank" rel="noopener noreferrer" className="text-gold-700 underline underline-offset-2">
-                Message us on WhatsApp
-              </a>
-            ) : (
-              <Link to="/contact-us" onClick={onClose} className="text-gold-700 underline underline-offset-2">
-                Write to us
-              </Link>
-            )}{" "}
-            and a person will help.
+          <div className="flex items-center gap-1 py-2" aria-label={`${bella.name} is typing`}>
+            {[0, 1, 2].map((d) => (
+              <i key={d} className="size-1.5 animate-pulse rounded-full bg-espresso/40 motion-reduce:animate-none" style={{ animationDelay: `${d * 160}ms` }} />
+            ))}
           </div>
         )}
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(draft);
-        }}
-        className="flex items-end gap-2 border-t border-umber-50 bg-ivory-50 p-3"
-      >
-        <label htmlFor="belioras-chat-input" className="sr-only">
-          Your message
-        </label>
-        <textarea
-          id="belioras-chat-input"
-          ref={inputRef}
-          rows={1}
-          value={draft}
-          maxLength={MAX_CHARS}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              send(draft);
-            }
+      <div className="border-t border-umber-50 bg-ivory-50 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(draft);
           }}
-          placeholder="Ask the concierge…"
-          className="max-h-28 min-h-11 flex-1 resize-none border border-umber-100 bg-white px-3 py-2.5 text-[14px] text-espresso placeholder:text-espresso/40 focus:border-gold-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={!draft.trim() || sending}
-          aria-label="Send message"
-          className="flex size-11 shrink-0 items-center justify-center bg-espresso text-gold-400 transition-opacity disabled:opacity-40"
+          className="flex items-end gap-2"
         >
-          <Send className="size-4" aria-hidden="true" />
-        </button>
-      </form>
+          <label htmlFor="belioras-chat-input" className="sr-only">
+            Your message
+          </label>
+          <textarea
+            id="belioras-chat-input"
+            ref={inputRef}
+            rows={1}
+            value={draft}
+            maxLength={MAX_CHARS}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                send(draft);
+              }
+            }}
+            placeholder={`Ask ${bella.name}…`}
+            className="max-h-28 min-h-11 flex-1 resize-none border border-umber-100 bg-white px-3 py-2.5 text-[14px] text-espresso placeholder:text-espresso/40 focus:border-gold-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={!draft.trim() || sending}
+            aria-label="Send message"
+            className="flex size-11 shrink-0 items-center justify-center bg-espresso text-gold-400 transition-opacity disabled:opacity-40"
+          >
+            <Send className="size-4" aria-hidden="true" />
+          </button>
+        </form>
+        <p className="mt-2 px-1 text-[11px] leading-relaxed text-espresso-soft">
+          Answers come from our live collection. Orders are handled by our team.
+          {(memory.name || memory.size) && (
+            <>
+              {" "}
+              <button type="button" onClick={forget} className="underline underline-offset-2 hover:text-espresso">
+                Forget me
+              </button>
+            </>
+          )}
+        </p>
+      </div>
     </section>
   );
 }
@@ -266,5 +285,62 @@ function Bubble({ role, children }) {
     >
       {children}
     </p>
+  );
+}
+
+/** Quick replies: tapping one sends it as the shopper's next message. */
+function Chips({ options, onPick }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Suggested replies">
+      {options.map((c) => (
+        <button
+          key={c}
+          type="button"
+          onClick={() => onPick(c)}
+          className="min-h-9 rounded-full border border-gold-500/40 px-3 text-[12px] text-espresso transition-colors hover:border-gold-700 hover:text-gold-700"
+        >
+          {c}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The pieces she picked, side by side; swipe for more. */
+function ProductCards({ products, onFollow }) {
+  const { format } = useCurrency();
+  return (
+    <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1">
+      {products.slice(0, 4).map((p) => (
+        <li key={p.slug} className="w-[140px] shrink-0 snap-start">
+          <Link to={`/product/${p.slug}`} onClick={onFollow} className="group block">
+            <div className="aspect-[3/4] overflow-hidden bg-ivory-300">
+              {p.image && <img src={p.image} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />}
+            </div>
+            <p className="mt-2 line-clamp-2 text-[13px] leading-snug text-espresso group-hover:text-gold-700">{p.name}</p>
+            <p className="mt-0.5 text-[12px] text-espresso-soft">
+              {format(p.price)}
+              {p.originalPrice && <s className="ml-1.5 text-espresso/40">{format(p.originalPrice)}</s>}
+              {!p.inStock && " · Sold out"}
+            </p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** When the team should take over: WhatsApp if the shop has it, else the contact page. */
+function Handoff({ waHref, onFollow }) {
+  const cls = "inline-flex items-center gap-1.5 text-[13px] font-medium text-gold-700 underline-offset-2 hover:underline";
+  return waHref ? (
+    <a href={waHref} target="_blank" rel="noopener noreferrer" className={cls}>
+      <WhatsAppIcon className="size-4 text-[#25D366]" />
+      Message our team on WhatsApp
+    </a>
+  ) : (
+    <Link to="/contact-us" onClick={onFollow} className={cls}>
+      Write to our team <ArrowRight className="size-3.5" aria-hidden="true" />
+    </Link>
   );
 }

@@ -11,6 +11,7 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { useContentVersion } from "../../context/ContentContext";
 import { getSettings } from "../../services/content/settingsApi";
 import BackToTop from "./BackToTop";
+import { bellaSettings } from "./chat/bella";
 import { ChatLauncher, ChatPanel } from "./chat/ChatWidget";
 import { whatsappHref } from "./chat/chatApi";
 import WhatsAppIcon from "./chat/WhatsAppIcon";
@@ -27,6 +28,10 @@ export default function FloatingActions() {
 
   const quiet = QUIET_PATHS.some((p) => pathname.startsWith(p));
   const whatsapp = settings?.contact?.whatsapp;
+  // Bella, as set in Dashboard › Bella; switched off there, her button goes.
+  const bella = bellaSettings(settings);
+  const chat = !quiet && bella.enabled;
+  const openChat = useCallback(() => setOpen(true), []);
   const waHref = whatsappHref(whatsapp);
 
   const close = useCallback(() => {
@@ -53,13 +58,13 @@ export default function FloatingActions() {
           </a>
         )}
 
-        {!quiet && <ChatLauncher open={open} onToggle={() => (open ? close() : setOpen(true))} buttonRef={launcherRef} />}
+        {chat && <ChatLauncher open={open} onToggle={() => (open ? close() : setOpen(true))} buttonRef={launcherRef} name={bella.name} />}
 
         {/* Bottom of the stack, under chat. Hidden while the panel is open. */}
         {!open && <BackToTop />}
       </div>
 
-      {!quiet && <ChatPanel open={open} onClose={close} whatsapp={whatsapp} />}
+      {chat && <ChatPanel open={open} onOpen={openChat} onClose={close} whatsapp={whatsapp} bella={bella} />}
     </>
   );
 }

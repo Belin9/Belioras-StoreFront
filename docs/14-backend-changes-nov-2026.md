@@ -87,6 +87,8 @@ social.facebook:  z.string().url().or(z.literal("")).optional().default("")
 
 ## 4. Chat assistant: no server work, one dependency
 
+> **Superseded (December 2026):** the assistant is now **Bella**, and needs some server work. See [15-bella-assistant.md](15-bella-assistant.md).
+
 **Frontend (done):** a shopping assistant runs as a **Netlify Function** (`netlify/functions/chat.mjs`, Google Gemini). It answers from the FAQ and policies and searches products by calling:
 
 ```

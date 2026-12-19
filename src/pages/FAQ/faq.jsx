@@ -1,5 +1,6 @@
 /* Page: FAQ - faq */
 import PageShell from "../../components/layout/PageShell";
+import AskBellaLink from "../../components/layout/chat/AskBellaLink";
 import { FAQ_GROUPS as GROUPS } from "../../data/faq";
 
 export default function FAQPage() {
@@ -47,7 +48,9 @@ export default function FAQPage() {
         >
           Write to us
         </a>{" "}
-        — we answer within one working day.
+        — we answer within one working day. Or{" "}
+        <AskBellaLink question="Hi! I have a question">{(name) => `ask ${name}`}</AskBellaLink>, our shopping assistant, any
+        time.
       </p>
     </PageShell>
   );

@@ -156,6 +156,10 @@ export const routes = {
   emailRetry: "emails/:id/retry",
   settings: "settings",
 
+  /** What shoppers asked Bella: posted from the shop, read and deleted in the dashboard. */
+  assistantQuestions: "assistant/questions",
+  assistantQuestion: "assistant/questions/:id",
+
   /** Photos and videos: one file per request, answered with its permanent URL. */
   uploads: "uploads",
 
