@@ -8,7 +8,7 @@ export const FAQ_GROUPS = [
     items: [
       {
         q: "How long will my order take?",
-        a: "We prepare every order within one to four business days. From there it is about 5–14 business days within Germany and the EU, and 7–21 days to our international destinations. Pre-orders take 15–28 business days. We ship with DHL.",
+        a: "We prepare every order within one to four business days. From there it is about 5–14 business days within Germany and the EU, and 7–21 days to our international destinations. Pre-orders take 15–28 business days. Every order is sent tracked.",
       },
       {
         q: "When is shipping free?",

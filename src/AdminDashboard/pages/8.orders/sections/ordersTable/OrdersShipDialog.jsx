@@ -36,7 +36,7 @@ export default function OrdersShipDialog({ ask, onConfirm, onClose }) {
         </Field>
 
         <Field label="Carrier" helper="Optional.">
-          <input value={carrier} onChange={(e) => setCarrier(e.target.value)} placeholder="e.g. CTT, DHL" />
+          <input value={carrier} onChange={(e) => setCarrier(e.target.value)} placeholder="e.g. CTT" />
         </Field>
 
         <div className="flex justify-end gap-2 border-t border-umber-50 pt-4">

@@ -62,8 +62,7 @@ export default function ShippingPolicyPage() {
 
       <Section title="Carrier and tracking">
         <p>
-          Orders travel mainly with DHL. Where it serves the delivery better, we use another trusted
-          courier. Once your order ships you will get an email with its tracking link, and you can
+          Orders travel with trusted couriers, chosen for the fastest, most reliable delivery. Once your order ships you will get an email with its tracking link, and you can
           also follow it from <a href="/order-tracking">order tracking</a>.
         </p>
       </Section>

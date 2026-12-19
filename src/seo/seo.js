@@ -98,7 +98,7 @@ export const STATIC_PAGES = {
   },
   "/shipping-policy": {
     title: pageTitle("Shipping Policy"),
-    description: "Free shipping in Germany, €9.99 to the EU (free over €250) and €14.99 internationally, with tracked DHL delivery.",
+    description: "Free shipping in Germany, €9.99 to the EU (free over €250) and €14.99 internationally, with tracked delivery.",
   },
   "/return-and-refund-policy": {
     title: pageTitle("Returns & Refunds"),

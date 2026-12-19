@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage() {
         <p>We do not sell your personal information. It is shared only with the partners we need to fulfil your order:</p>
         <ul>
           <li>Payment providers (PayPal, Stripe, Klarna)</li>
-          <li>Shipping and logistics carriers, mainly DHL</li>
+          <li>Shipping and logistics carriers</li>
           <li>Website hosting and security partners</li>
           <li>Our email platform, for order emails and, if you subscribed, the newsletter</li>
         </ul>
