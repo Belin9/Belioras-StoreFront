@@ -39,7 +39,7 @@ export default function ProductPageGallery({ images = [], video = null, name = "
             type="button"
             onClick={() => setLightbox(Math.max(0, images.indexOf(current.src)))}
             aria-label={`Open ${name} full screen`}
-            className="group relative block w-full cursor-zoom-in"
+            className="group relative block w-full cursor-zoom-in touch-manipulation"
           >
             <img src={current.src} alt={name} className={cn("h-full w-full object-contain", imageClassName)} />
             <span aria-hidden="true" className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-ivory-50/85 text-espresso opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100">
