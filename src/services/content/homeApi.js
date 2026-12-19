@@ -2,7 +2,10 @@
 import { http } from "@/api/client";
 import { ApiError } from "@/api/error";
 import { resourcePath } from "@/api/routes";
+import { tilePhoto } from "@/utils/homeTilePhotos";
 import { audited } from "../auth/audited";
+import { getProducts } from "../catalog/products/productCatalog";
+import { getMenuTargetsByUrl } from "../catalog/navigationApi";
 
 /**
  * The photo tiles under "Explore the Collection" on the home page, on the
@@ -17,9 +20,21 @@ import { audited } from "../auth/audited";
 
 export const MAX_TILES = 6;
 
-/** The tiles as the shop shows them. Never rejects: no tiles is better than a broken home page. */
-export function getHomeTiles() {
-  return http.get(resourcePath("home/tiles", "customer"), { realm: "customer" }).catch(() => []);
+/**
+ * The tiles as the shop shows them, each with a photo of the shop's own pieces
+ * (see `tilePhoto`): a stock or demo photo gives way to the lead photo of the
+ * first piece on the page the tile opens. Never rejects: no tiles is better
+ * than a broken home page, and a tile keeps its stored photo if the pieces or
+ * the menu cannot be read.
+ */
+export async function getHomeTiles() {
+  const tiles = await http.get(resourcePath("home/tiles", "customer"), { realm: "customer" }).catch(() => []);
+  if (!Array.isArray(tiles) || !tiles.length) return [];
+  const [products, targets] = await Promise.all([
+    getProducts().catch(() => []),
+    getMenuTargetsByUrl().catch(() => new Map()),
+  ]);
+  return tiles.map((tile) => ({ ...tile, image: tilePhoto(tile, targets.get(tile.url), products) }));
 }
 
 /** Every tile, with the version a save must name, for the dashboard. */

@@ -78,6 +78,20 @@ export async function getNavigation() {
   );
 }
 
+/**
+ * What each menu page shows, by its address: `/hair` → its target. For links
+ * elsewhere in the shop (the home tiles) that name a menu page by URL. Reuses
+ * the start-up menu read rather than fetching again.
+ */
+export async function getMenuTargetsByUrl() {
+  await syncNavigation();
+  const pages = (navState().items ?? []).flatMap((root) => [
+    root,
+    ...(root.sections ?? []).flatMap((section) => section.items ?? []),
+  ]);
+  return new Map(pages.filter((p) => p.url && p.target).map((p) => [p.url, p.target]));
+}
+
 /** The menu exactly as stored, with the version a save must name, for the dashboard to edit. */
 export function getNavigationForEditing() {
   return readTree("staff");

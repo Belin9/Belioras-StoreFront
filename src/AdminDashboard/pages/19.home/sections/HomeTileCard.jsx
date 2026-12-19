@@ -6,6 +6,7 @@ import Field from "@/components/ui/Field";
 import { ACCEPT, uploadImage } from "@/AdminDashboard/lib/imageUpload";
 import { useToast } from "@/context/ToastContext";
 import { cn } from "@/utils/cn";
+import { isShopPhoto, leadPhotoFor } from "@/utils/homeTilePhotos";
 import HomeTilePhotoPicker from "./HomeTilePhotoPicker";
 
 const ACTION = "inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40";
@@ -18,6 +19,9 @@ export default function HomeTileCard({ tile, index, total, pages, products, edit
   const [picking, setPicking] = useState(0); // a changing key remounts the picker fresh
   const page = pages.find((p) => p.url === tile.url);
   const linked = Boolean(page);
+  // Same rule as the shop (getHomeTiles): a stock photo gives way to a piece's.
+  const stockPhoto = Boolean(tile.image && products?.length && !isShopPhoto(tile.image, products));
+  const shopShows = stockPhoto && Boolean(leadPhotoFor(page?.target, products));
 
   const upload = async (file) => {
     if (!file) return;
@@ -78,6 +82,11 @@ export default function HomeTileCard({ tile, index, total, pages, products, edit
           </div>
         )}
         <p className="mt-1.5 text-[11px] text-espresso-soft">Portrait, 3:4. Shown cropped to fill.</p>
+        {stockPhoto && (
+          <p className="mt-1.5 text-[11px] text-gold-700">
+            A stock photo, not yours. The shop shows {shopShows ? "the first of your pieces on this tile's page" : "it until this tile's page has pieces"} instead; choose one to pick which.
+          </p>
+        )}
         {picking > 0 && (
           <HomeTilePhotoPicker
             key={picking}

@@ -4,13 +4,8 @@ import { ArrowLeft, Search } from "lucide-react";
 
 import Modal from "@/components/common/Modal";
 import { cn } from "@/utils/cn";
+import { photosOf } from "@/utils/homeTilePhotos";
 import { matchesTarget } from "@/utils/menuTargets";
-
-/** Every photo of a piece, lead colour first, without repeats. */
-function photosOf(product) {
-  const all = [...(product.colorways ?? []).flatMap((w) => w.images ?? []), ...(product.images ?? [])];
-  return [...new Set(all.filter((src) => typeof src === "string" && src))];
-}
 
 /**
  * Picks a tile's photo from the shop's own pieces. It opens on the pieces the
