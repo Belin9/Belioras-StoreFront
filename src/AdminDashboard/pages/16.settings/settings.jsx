@@ -1,5 +1,6 @@
 /* Admin Dashboard Page: Settings - settings */
 import { useEffect } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useFieldArray, useForm } from "react-hook-form";
 
 import { useToast } from "../../../context/ToastContext";
@@ -9,11 +10,9 @@ import DashTabs from "@/AdminDashboard/components/DashTabs";
 import { PanelRows } from "@/AdminDashboard/components/Panel";
 import SaveBar from "@/AdminDashboard/components/SaveBar";
 import { useTabParam } from "@/AdminDashboard/lib/useTabParam";
-import { serverKnows } from "@/api/serverFields";
 import ContactPanel from "./sections/SettingsContactPanel";
 import { AnnouncementsPanel, CookiePanel, InvoicePanel, TaxPanel } from "./sections/SettingsStorefrontPanels";
 import { GpsrPanel, SocialPanel } from "./sections/SettingsCompliancePanels";
-import { PolicyRowsPanel, TrustRowPanel } from "./sections/SettingsProductPagePanels";
 import { toFormValues, toSettingsPayload } from "./sections/settingsForm";
 
 /**
@@ -25,12 +24,10 @@ const TABS = [
   { value: "storefront", label: "Storefront" },
   { value: "checkout", label: "Checkout & tax" },
   { value: "compliance", label: "Compliance" },
-  { value: "product-page", label: "Product page" },
 ];
 
 /** Which tab holds a field, so a save that fails opens the tab with the problem. */
 function tabOf(field) {
-  if (/^product[A-Z]/.test(field)) return "product-page";
   if (/^(gpsr)/.test(field)) return "compliance";
   if (/^(tax|invoice)/.test(field)) return "checkout";
   if (/^(announcements|cookie)/.test(field)) return "storefront";
@@ -38,6 +35,13 @@ function tabOf(field) {
 }
 
 export default function DashSettings() {
+  // The product page's rows have their own page now; old links still land there.
+  const [params] = useSearchParams();
+  if (params.get("tab") === "product-page") return <Navigate to="/dashboard/product-page" replace />;
+  return <SettingsForm />;
+}
+
+function SettingsForm() {
   const { toast } = useToast();
   const { data: settings, loading } = useAsyncData(getSettings, []);
   const [tab, setTab] = useTabParam(TABS.map((t) => t.value));
@@ -89,12 +93,6 @@ export default function DashSettings() {
       <DashTabs options={TABS} value={tab} onChange={setTab} ariaLabel="Settings" />
 
       <div role="tabpanel" aria-label={TABS.find((t) => t.value === tab).label} className="max-w-[76rem] space-y-6 pb-10">
-        {tab === "product-page" && !serverKnows("settings", "productPage") && (
-          <p className="border-l-2 border-gold-500 bg-gold-500/5 px-4 py-3 text-[13px] text-espresso">
-            <strong className="font-semibold">Waiting on a server update.</strong> The product page shows these texts already, but
-            changes here can&rsquo;t be saved until the server stores them. Other settings save as normal.
-          </p>
-        )}
         {/* Each panel is a row: what it is on the left, its fields on the right. */}
         <PanelRows>
           {tab === "store" && [
@@ -107,10 +105,6 @@ export default function DashSettings() {
           ]}
           {tab === "checkout" && [<TaxPanel key="tax" register={register} errors={errors} />, <InvoicePanel key="inv" register={register} />]}
           {tab === "compliance" && <GpsrPanel register={register} errors={errors} />}
-          {tab === "product-page" && [
-            <TrustRowPanel key="trust" register={register} watch={watch} setValue={setValue} />,
-            <PolicyRowsPanel key="policy" register={register} watch={watch} setValue={setValue} />,
-          ]}
         </PanelRows>
       </div>
 

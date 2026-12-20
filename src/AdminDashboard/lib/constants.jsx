@@ -15,6 +15,8 @@ export const DASHBOARD_NAV_GROUPS = [
       { id: "inventory", label: "Inventory", icon: "Warehouse", description: "How many of each piece are on hand, held by open orders, and free to sell." },
       { id: "categories", label: "Categories & Colours", icon: "Tags", description: "The categories pieces are filed under, and the colours they come in." },
       { id: "sizes", label: "Sizes & Guides", icon: "Ruler", description: "The sizes pieces come in, the size guides shoppers see, and your fit models." },
+      // The rows under Add to bag on every product page: trust lines and policies.
+      { id: "product-page", label: "Product page", icon: "LayoutTemplate", description: "What every product page shows under Add to bag: trust lines, Shipping, Pre-Order, Returns and your own rows." },
       { id: "mega-menu", label: "Mega Menu", icon: "Menu", description: "The shop's top menu. Every link is chosen from your categories, so it always leads to real pieces." },
       { id: "reviews", label: "Reviews", icon: "Star", description: "Every review arrives pending. Nothing shows on a product page until you publish it." },
     ],

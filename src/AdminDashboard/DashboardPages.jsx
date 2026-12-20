@@ -41,6 +41,7 @@ export const DashAssistant = lazy(() => import("./pages/21.assistant/assistant")
 export const DashTeam = lazy(() => import("./pages/15.team/team"));
 export const DashAccount = lazy(() => import("./pages/20.account/account"));
 export const DashShipping = lazy(() => import("./pages/17.shipping/shipping"));
+export const DashProductPage = lazy(() => import("./pages/22.product-page/product-page"));
 export const DashSettings = lazy(() => import("./pages/16.settings/settings"));
 export const DashReports = lazy(() => import("./pages/2.reports/reports"));
 export const DashActivity = lazy(() => import("./pages/18.activity/activity"));

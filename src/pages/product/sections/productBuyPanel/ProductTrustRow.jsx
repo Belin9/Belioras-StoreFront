@@ -6,7 +6,7 @@ import { useAsyncData } from "../../../../hooks/useAsyncData";
 import { getSettings } from "../../../../services/content/settingsApi";
 import { TRUST_ICONS } from "../../../../utils/trustIcons";
 
-/** "Reliable worldwide delivery · Easy returns · …", as written in Settings › Product page. */
+/** "Reliable worldwide delivery · Easy returns · …", as written in Dashboard › Product page. */
 export default function ProductTrustRow() {
   const version = useContentVersion();
   const { data: settings } = useAsyncData(getSettings, [version]);

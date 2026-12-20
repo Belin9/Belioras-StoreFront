@@ -12,11 +12,12 @@ import { useContentVersion } from "../../../context/ContentContext";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getSettings } from "../../../services/content/settingsApi";
 import { splitCare } from "../../../utils/careSymbols";
+import { ROW_ICONS } from "../../../utils/trustIcons";
 import { isNonReturnable } from "../../../utils/checkout";
 
 /**
- * The rows under Add to bag. The policy texts are written in Settings ›
- * Product page (an empty text hides its row); the shipping rates come from
+ * The rows under Add to bag. The policy texts and staff's own rows are
+ * written in Dashboard › Product page (an empty text hides its row); the shipping rates come from
  * the shipping zones and the returns line from the piece itself, so neither
  * can disagree with checkout.
  */
@@ -26,7 +27,7 @@ export default function ProductPageAccordions({ product }) {
   const { data: settings } = useAsyncData(getSettings, [version]);
   const details = [...(product.details ?? []), ...(product.materials ?? [])];
   const texts = settings?.productPage ?? {};
-  // A row switched off in Settings › Product page is hidden; its text is kept.
+  // A row switched off in Dashboard › Product page is hidden; its text is kept.
   const on = (key) => texts.show?.[key] !== false;
   const chartKind = sizeChartKindFor(product);
 
@@ -86,7 +87,7 @@ export default function ProductPageAccordions({ product }) {
       </Accordion>
       )}
 
-      {product.isPreOrder && on("preOrder") && texts.preOrder?.trim() && (
+      {on("preOrder") && texts.preOrder?.trim() && (
         <Accordion icon={Clock} title={t("pdp.preOrder", "Pre-Order Policy")}>
           <RichText text={texts.preOrder} />
         </Accordion>
@@ -116,6 +117,14 @@ export default function ProductPageAccordions({ product }) {
           <RichText text={texts.responsible} />
         </Accordion>
       )}
+
+      {(Array.isArray(texts.extra) ? texts.extra : [])
+        .filter((row) => row?.show !== false && row?.title?.trim() && row?.text?.trim())
+        .map((row, i) => (
+          <Accordion key={`${row.title}-${i}`} icon={ROW_ICONS[row.icon] ?? Info} title={row.title}>
+            <RichText text={row.text} />
+          </Accordion>
+        ))}
     </div>
   );
 }

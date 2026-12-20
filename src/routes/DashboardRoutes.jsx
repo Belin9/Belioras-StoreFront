@@ -21,6 +21,7 @@ import {
   DashTeam,
   DashShipping,
   DashSettings,
+  DashProductPage,
   DashAccount,
   DashReports,
   DashActivity,
@@ -48,6 +49,7 @@ export default function dashboardRoutes() {
       <Route path="categories" element={<DashCategories />} />
       <Route path="sizes" element={<DashSizes />} />
       {/* Nav tree: shopper grouping, distinct from categories. */}
+      <Route path="product-page" element={<DashProductPage />} />
       <Route path="mega-menu" element={<DashMegaMenu />} />
       <Route path="reviews" element={<DashReviews />} />
       <Route path="orders" element={<DashOrders />} />

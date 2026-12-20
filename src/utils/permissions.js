@@ -33,7 +33,11 @@ export function rank(level) {
 }
 
 /** A role's level for one section. The locked Administrator role always edits. */
-export function levelIn(role, section) {
+// Pages that share another section's permission: the product page's texts are store settings.
+const SHARES = { "product-page": "settings" };
+
+export function levelIn(role, sectionId) {
+  const section = SHARES[sectionId] ?? sectionId;
   if (!role) return "none";
   if (role.locked) return "edit";
   const level = role.permissions?.[section] ?? "none";

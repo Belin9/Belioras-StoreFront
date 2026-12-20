@@ -184,9 +184,24 @@ The texts are plain text (blank lines, "- " bullets, **bold**), so store them as
 
 **Done when:** you change the Shipping text in the dashboard, save, reload, and the product page shows the new text.
 
+### 9a. Rows staff add themselves (December 2026)
+
+These texts now have their own dashboard page, **Dashboard → Product page** (same permission as Settings). It also lets staff add rows of their own, such as Payment or Delivery & duties, shown on every product page after the standard rows:
+
+```js
+productPage: {
+  // …everything above, plus:
+  extra: [{ title: string, icon: "info" | "card" | "truck" | "globe" | "clock" | "gift" | "heart" | "sparkles" | "shield" | "leaf", text: string, show: boolean }], // 0–6 rows, in order
+}
+```
+
+**Server:** accept and return `productPage.extra`. Suggested limits: up to 6 rows, titles up to 40 characters, texts up to 4000. Return `extra: []` when there are none: the dashboard only sends `extra` once a settings response has carried it, and until then it shows "Waiting on a server update" on that panel.
+
+**Done when:** you add a row called "Payment" in Dashboard → Product page, save, reload, and every product page shows a Payment row.
+
 ## 10. Products: `isPreOrder`
 
-**Frontend (done):** the product form has a **Pre-order** switch under Labels. Pieces with it on show the Pre-Order Policy row.
+**Frontend (done):** the product form has a **Pre-order** switch under Labels. The Pre-Order Policy row now shows on every product page (client request, December 2026).
 
 **Server:** accept `isPreOrder` (boolean) on `POST`/`PATCH /admin/products`, and return it on admin and storefront product GETs. The Prisma model already has the column. Existing products: `false`.
 
