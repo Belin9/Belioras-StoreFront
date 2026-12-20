@@ -1,5 +1,5 @@
 {
-  "rev": 3,
+  "rev": 4,
   "garment": {
     "note": "Belioras dresses are cut with a tailored silhouette. Between sizes, we suggest the larger.",
     "rows": [
@@ -77,21 +77,6 @@
           108,
           114
         ]
-      },
-      {
-        "size": "XXL",
-        "bust": [
-          106,
-          112
-        ],
-        "waist": [
-          88,
-          94
-        ],
-        "hip": [
-          114,
-          120
-        ]
       }
     ],
     "international": {
@@ -142,14 +127,6 @@
           "eu": "44",
           "aus": "16",
           "tr": "44"
-        },
-        {
-          "size": "XXL",
-          "us": "14",
-          "uk": "18",
-          "eu": "46",
-          "aus": "18",
-          "tr": "46"
         }
       ]
     },
@@ -211,6 +188,12 @@
         "uk": 7.5,
         "us": 10,
         "cm": 26.7
+      },
+      {
+        "eu": 42,
+        "uk": 8,
+        "us": 10.5,
+        "cm": 27.3
       }
     ],
     "howTo": [
@@ -229,100 +212,115 @@
     ]
   },
   "hair": {
-    "note": "Measured on a 168 cm frame. Inches are the trade standard; centimetres shown for EU customers.",
+    "note": "Curly & wavy hair appears shorter than straight hair at the same length. We recommend sizing up for textured styles.",
     "lengths": [
       {
+        "in": 8,
+        "cm": 20,
+        "bundles": 2
+      },
+      {
+        "in": 10,
+        "cm": 25,
+        "bundles": 2
+      },
+      {
         "in": 12,
-        "falls": "Collarbone",
-        "note": "A sharp bob. Holds the most volume."
+        "cm": 30,
+        "bundles": 2
       },
       {
         "in": 14,
-        "falls": "Shoulder",
-        "note": "Grazes the shoulder when straight."
+        "cm": 35,
+        "bundles": 3
       },
       {
         "in": 16,
-        "falls": "Below shoulder",
-        "note": "The most requested length."
+        "cm": 40,
+        "bundles": 3
       },
       {
         "in": 18,
-        "falls": "Armpit",
-        "note": "Long enough to gather."
+        "cm": 45,
+        "bundles": 3
       },
       {
         "in": 20,
-        "falls": "Mid-back",
-        "note": ""
+        "cm": 50,
+        "bundles": 3
       },
       {
         "in": 22,
-        "falls": "Below mid-back",
-        "note": ""
+        "cm": 55,
+        "bundles": 4
       },
       {
         "in": 24,
-        "falls": "Waist",
-        "note": ""
+        "cm": 60,
+        "bundles": 4
       },
       {
         "in": 26,
-        "falls": "Below waist",
-        "note": "Heaviest to wear all day."
+        "cm": 65,
+        "bundles": 4
+      },
+      {
+        "in": 28,
+        "cm": 70,
+        "bundles": 4
+      },
+      {
+        "in": 30,
+        "cm": 75,
+        "bundles": 4
+      },
+      {
+        "in": 32,
+        "cm": 80,
+        "bundles": 4
+      },
+      {
+        "in": 34,
+        "cm": 85,
+        "bundles": 4
+      },
+      {
+        "in": 36,
+        "cm": 90,
+        "bundles": 4
+      },
+      {
+        "in": 38,
+        "cm": 95,
+        "bundles": 5
+      },
+      {
+        "in": 40,
+        "cm": 100,
+        "bundles": 5
+      },
+      {
+        "in": 42,
+        "cm": 105,
+        "bundles": 5
+      },
+      {
+        "in": 44,
+        "cm": 110,
+        "bundles": 5
+      },
+      {
+        "in": 46,
+        "cm": 115,
+        "bundles": 5
+      },
+      {
+        "in": 48,
+        "cm": 120,
+        "bundles": 5
       }
     ],
-    "textures": [
-      {
-        "name": "Straight",
-        "note": "Measures as stated. Nothing lost to curl pattern."
-      },
-      {
-        "name": "Yaky",
-        "note": "Sits close to straight; a relaxed texture with a soft finish."
-      },
-      {
-        "name": "Wavy",
-        "note": "Wears roughly one to two inches shorter than measured."
-      },
-      {
-        "name": "Bouncy",
-        "note": "Wears about two inches shorter; blow-dried body."
-      },
-      {
-        "name": "Curly",
-        "note": "Wears three to four inches shorter. Size up if length matters."
-      },
-      {
-        "name": "Kinky",
-        "note": "Wears four or more inches shorter — the tightest pattern we carry."
-      },
-      {
-        "name": "Braided",
-        "note": "Measured finished, so what is stated is what you wear."
-      },
-      {
-        "name": "Locs",
-        "note": "Measured finished. Weight builds with length."
-      },
-      {
-        "name": "Short",
-        "note": "Under 12 inches, cut to shape."
-      }
-    ],
-    "howTo": [
-      {
-        "term": "Length",
-        "text": "Measured straight, from the top of the weft to the tip, before any curl pattern is accounted for."
-      },
-      {
-        "term": "Texture",
-        "text": "Curlier patterns wear shorter than they measure. Check the texture table before choosing."
-      },
-      {
-        "term": "Where it falls",
-        "text": "The fall column is measured on a 168 cm frame. Taller or shorter changes where a length lands."
-      }
-    ]
+    "textures": [],
+    "howTo": []
   }
 }

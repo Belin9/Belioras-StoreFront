@@ -78,7 +78,7 @@ export const STATIC_PAGES = {
   },
   "/hair-length-guide": {
     title: pageTitle("Hair Length Guide"),
-    description: "How each wig and hair length falls on the body, from bob to waist length, to choose the right Belioras piece.",
+    description: "The Belioras hair length chart: lengths from 8 to 48 inches, in centimetres, with the bundles needed, on straight, wavy and curly hair.",
   },
   "/size-guide": {
     title: pageTitle("Size Guide"),

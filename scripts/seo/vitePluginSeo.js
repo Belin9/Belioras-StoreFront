@@ -169,6 +169,7 @@ function fileFor(pagePath) {
 export default function seoPlugin(apiOrigin) {
   let root = process.cwd();
   let outDir = "dist";
+  let building = false;
 
   return {
     name: "belioras-seo",
@@ -176,6 +177,9 @@ export default function seoPlugin(apiOrigin) {
     configResolved(config) {
       root = config.root;
       outDir = path.resolve(config.root, config.build.outDir);
+      // Vite also calls closeBundle when a dev server shuts down; only a real
+      // build should write the pages.
+      building = config.command === "build";
     },
 
     // The shell: site defaults, no canonical. Pages without their own file
@@ -201,6 +205,7 @@ export default function seoPlugin(apiOrigin) {
     },
 
     async closeBundle() {
+      if (!building) return;
       const shellPath = path.join(outDir, "index.html");
       if (!fs.existsSync(shellPath)) return;
       const shell = fs.readFileSync(shellPath, "utf8");

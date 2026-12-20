@@ -16,7 +16,7 @@ import HairGuideDialog from "./HairGuideDialog";
 const CARDS = [
   { kind: "garment", title: "Dresses sizing", icon: Shirt, usedBy: "Dresses", blurb: "Body measurements, international equivalents, how to measure." },
   { kind: "footwear", title: "Footwear sizing", icon: Footprints, usedBy: "Shoes and heels", blurb: "EU, UK and US conversions, how to measure a foot." },
-  { kind: "hair", title: "Hair sizing", icon: Scissors, usedBy: "Wigs and hair", blurb: "Lengths, how each texture wears, how it's measured." },
+  { kind: "hair", title: "Hair sizing", icon: Scissors, usedBy: "Wigs and hair", blurb: "The hair length chart: inches, centimetres and bundles." },
 ];
 
 /** A glance at what the table holds, so the card says more than its title. */

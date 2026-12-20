@@ -1,38 +1,29 @@
 /* Storefront Component: SizeChartHairTable */
-import { formatInches, unitLabel } from "../../../utils/measurements";
 import SizeChartTable from "./SizeChartTable";
-import SizeChartUnitToggle from "./SizeChartUnitToggle";
 
-export function SizeChartHairLengths({ hair, unit, onUnitChange }) {
+/** The chart photo from the client's original site: where each length falls, straight, wavy and curly. */
+export const HAIR_CHART_IMAGE = "/images/hair-length-chart.jpeg";
 
-  const columns = [`Length (${unitLabel(unit)})`, "Falls at", "Note"];
-
-  const rows = hair.lengths.map((r) => [formatInches(r.in, unit), r.falls, r.note || "—"]);
-
-  return (
-    <div className="space-y-4">
-      <SizeChartUnitToggle unit={unit} onChange={onUnitChange} />
-      <SizeChartTable columns={columns} rows={rows} caption="Hair lengths and where they fall" />
-      <p className="text-xs leading-relaxed text-espresso/45">{hair.note}</p>
-    </div>
-  );
-}
-
-export function SizeChartHairTextures({ hair }) {
-
-  const rows = hair.textures.map((t) => [t.name, t.note]);
+/**
+ * The Belioras hair length chart, as the client's original site showed it:
+ * the photo of where each length falls, then length in inches and centimetres
+ * with the number of bundles a full head takes.
+ */
+export function SizeChartHairLengths({ hair }) {
+  const rows = (hair?.lengths ?? []).map((r) => [`${r.in}″`, r.cm ?? Math.round(r.in * 2.54), r.bundles ?? "—"]);
 
   return (
-    <div className="space-y-4">
-      <p className="text-[13px] leading-relaxed text-espresso-soft">
-        Length is measured straight, before any curl pattern. The tighter the texture, the
-        shorter it wears — size up if a particular length matters to you.
-      </p>
-      <SizeChartTable
-        columns={["Texture", "How it wears"]}
-        rows={rows}
-        caption="How texture changes worn length"
+    <div className="space-y-5">
+      <img
+        src={HAIR_CHART_IMAGE}
+        alt="Hair lengths from 10 to 48 inches shown on straight, wavy and curly hair"
+        width={1280}
+        height={853}
+        loading="lazy"
+        className="w-full border border-umber-50 bg-white"
       />
+      <SizeChartTable columns={["Length", "CM", "Bundles"]} rows={rows} caption="Hair lengths in inches and centimetres, with bundles needed" />
+      {hair?.note && <p className="text-[13px] leading-relaxed text-espresso-soft">{hair.note}</p>}
     </div>
   );
 }

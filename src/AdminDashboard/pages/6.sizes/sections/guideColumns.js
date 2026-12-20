@@ -25,13 +25,8 @@ export const FOOTWEAR_COLUMNS = [
 
 export const HAIR_LENGTH_COLUMNS = [
   { key: "in", label: "Length (in)", type: "number" },
-  { key: "falls", label: "Falls at", type: "text" },
-  { key: "note", label: "Note", type: "text" },
-];
-
-export const HAIR_TEXTURE_COLUMNS = [
-  { key: "name", label: "Texture", type: "text" },
-  { key: "note", label: "How it wears", type: "text" },
+  { key: "cm", label: "CM", type: "number" },
+  { key: "bundles", label: "Bundles", type: "number" },
 ];
 
 export const HOW_TO_COLUMNS = [

@@ -1,8 +1,9 @@
 
+/** Wide tables (five or more columns) scroll sideways on a phone; narrower ones fit the screen. */
 export default function SizeChartTable({ columns, rows, caption }) {
   return (
     <div className="-mx-1 overflow-x-auto">
-      <table className="w-full min-w-[380px] border border-umber-50 text-sm">
+      <table className={`w-full border border-umber-50 text-sm ${columns.length > 4 ? "min-w-[380px]" : ""}`}>
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr className="bg-brown-50/50">

@@ -18,7 +18,7 @@ export function sizeChartKindFor(product) {
 /** The trigger's wording, which should describe what opens. */
 export function sizeChartLabelFor(kind) {
   if (kind === "footwear") return "Size guide";
-  if (kind === "hair") return "Length & texture guide";
+  if (kind === "hair") return "Hair length chart";
   return "Size guide";
 }
 
@@ -31,11 +31,8 @@ export function sizeChartTabsFor(kind) {
     ];
   }
   if (kind === "hair") {
-    return [
-      { id: "length", label: "Length" },
-      { id: "texture", label: "Texture" },
-      { id: "measure", label: "How it is measured" },
-    ];
+    // The client's own chart: one photo and one table, no tabs.
+    return [{ id: "length", label: "Length chart" }];
   }
   return [
     { id: "body", label: "Body size" },

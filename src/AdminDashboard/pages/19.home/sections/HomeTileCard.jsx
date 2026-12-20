@@ -21,7 +21,7 @@ export default function HomeTileCard({ tile, index, total, pages, products, edit
   const linked = Boolean(page);
   // Same rule as the shop (getHomeTiles): a stock photo gives way to a piece's.
   const stockPhoto = Boolean(tile.image && products?.length && !isShopPhoto(tile.image, products));
-  const shopShows = stockPhoto && Boolean(leadPhotoFor(page?.target, products));
+  const shopShows = stockPhoto && Boolean(leadPhotoFor(page?.target, products, tile.name));
 
   const upload = async (file) => {
     if (!file) return;

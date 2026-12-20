@@ -9,9 +9,8 @@ import SizeChartTabs from "./SizeChartTabs";
 import SizeChartBodyTable from "./SizeChartBodyTable";
 import SizeChartInternational from "./SizeChartInternational";
 import SizeChartShoeTable from "./SizeChartShoeTable";
-import { SizeChartHairLengths, SizeChartHairTextures } from "./SizeChartHairTable";
+import { SizeChartHairLengths } from "./SizeChartHairTable";
 import SizeChartHowTo from "./SizeChartHowTo";
-import SizeFinder from "./SizeFinder";
 
 export default function SizeChart({ kind = "garment" }) {
   const { data: charts, loading } = useAsyncData(getSizeCharts, []);
@@ -33,19 +32,19 @@ export default function SizeChart({ kind = "garment" }) {
 
   return (
     <div className="space-y-6">
-      <SizeChartTabs tabs={tabs} active={active} onChange={setActive} idBase={idBase} />
+      {/* One table needs no tabs (the hair chart is a single view). */}
+      {tabs.length > 1 && <SizeChartTabs tabs={tabs} active={active} onChange={setActive} idBase={idBase} />}
 
       <div
-        role="tabpanel"
-        id={`${idBase}-panel-${active}`}
-        aria-labelledby={`${idBase}-tab-${active}`}
-        tabIndex={0}
+        {...(tabs.length > 1 && {
+          role: "tabpanel",
+          id: `${idBase}-panel-${active}`,
+          "aria-labelledby": `${idBase}-tab-${active}`,
+          tabIndex: 0,
+        })}
       >
         {active === "body" && (
-          <div className="space-y-6">
-            <SizeFinder garment={charts.garment} unit={unit} />
-            <SizeChartBodyTable garment={charts.garment} unit={unit} onUnitChange={setUnit} />
-          </div>
+          <SizeChartBodyTable garment={charts.garment} unit={unit} onUnitChange={setUnit} />
         )}
         {active === "international" && (
           <SizeChartInternational international={charts.garment?.international} />
@@ -53,10 +52,7 @@ export default function SizeChart({ kind = "garment" }) {
         {active === "foot" && (
           <SizeChartShoeTable footwear={charts.footwear} unit={unit} onUnitChange={setUnit} />
         )}
-        {active === "length" && (
-          <SizeChartHairLengths hair={charts.hair} unit={unit} onUnitChange={setUnit} />
-        )}
-        {active === "texture" && <SizeChartHairTextures hair={charts.hair} />}
+        {active === "length" && <SizeChartHairLengths hair={charts.hair} />}
         {active === "measure" && (
           <SizeChartHowTo
             // Each guide carries its own steps, so there is no sibling table to
@@ -66,7 +62,6 @@ export default function SizeChart({ kind = "garment" }) {
             // foot for shoes, and where each length falls for hair.
             kind={kind}
             figureSrc={charts.garment?.garmentImage}
-            hairLengths={charts.hair?.lengths ?? []}
           />
         )}
       </div>

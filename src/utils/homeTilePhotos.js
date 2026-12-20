@@ -39,10 +39,24 @@ export function isShopPhoto(image, products = []) {
   return image.startsWith(home) || products.some((p) => photosOf(p).includes(image));
 }
 
-/** The lead photo of the first piece with photos on the page a tile opens. */
-export function leadPhotoFor(target, products = []) {
+/** "Dresses" → "dress", "Gowns" → "gown": the word a piece of that kind is named with. */
+function singular(name) {
+  const word = String(name ?? "").trim().toLowerCase().split(/\s+/).at(-1) ?? "";
+  if (word.endsWith("sses")) return word.slice(0, -2);
+  return word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word;
+}
+
+/**
+ * The lead photo for the page a tile opens: a piece named for the tile first
+ * (a dress for "Dresses", not the coat that happens to come first on that
+ * page), otherwise the first piece there with photos.
+ */
+export function leadPhotoFor(target, products = [], tileName = "") {
   if (!target) return null;
-  const lead = products.find((p) => photosOf(p).length && matchesTarget(p, target));
+  const onPage = products.filter((p) => photosOf(p).length && matchesTarget(p, target));
+  const word = singular(tileName);
+  const named = word ? onPage.find((p) => new RegExp(`\\b${word}`, "i").test(p.name ?? "")) : null;
+  const lead = named ?? onPage[0];
   return lead ? photosOf(lead)[0] : null;
 }
 
@@ -53,5 +67,5 @@ export function leadPhotoFor(target, products = []) {
  */
 export function tilePhoto(tile, target, products = []) {
   if (isShopPhoto(tile.image, products)) return tile.image;
-  return leadPhotoFor(target, products) ?? tile.image ?? null;
+  return leadPhotoFor(target, products, tile.name) ?? tile.image ?? null;
 }

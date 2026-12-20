@@ -1,21 +1,19 @@
 /* Storefront Component: SizeChartHowTo */
 import SizeChartFigure from "./SizeChartFigure";
 import FootFigure from "./figures/FootFigure";
-import HairLengthFigure from "./figures/HairLengthFigure";
 
-/** The picture beside the steps: the body photo, the foot, or where hair falls. */
-function Figure({ kind, figureSrc, hairLengths }) {
+/** The picture beside the steps: the body photo or the foot. */
+function Figure({ kind, figureSrc }) {
   if (kind === "footwear") return <FootFigure />;
-  if (kind === "hair") return <HairLengthFigure lengths={hairLengths} className="w-full max-w-[300px]" />;
   return <SizeChartFigure src={figureSrc} />;
 }
 
-export default function SizeChartHowTo({ steps, kind = "garment", showFigure = true, figureSrc, hairLengths = [] }) {
+export default function SizeChartHowTo({ steps, kind = "garment", showFigure = true, figureSrc }) {
   return (
     <div className="grid gap-8 sm:grid-cols-[auto_1fr] sm:items-start">
       {showFigure && (
         <div className="mx-auto sm:mx-0">
-          <Figure kind={kind} figureSrc={figureSrc} hairLengths={hairLengths} />
+          <Figure kind={kind} figureSrc={figureSrc} />
         </div>
       )}
 
