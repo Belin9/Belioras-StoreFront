@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, '')
 
   return {
-    plugins: [react(), tailwindcss(), seo(), netlifyRedirects(env.API_ORIGIN), chatDevServer(env)],
+    plugins: [react(), tailwindcss(), seo(env.API_ORIGIN), netlifyRedirects(env.API_ORIGIN), chatDevServer(env)],
     resolve: {
       alias: { '@': path.resolve(import.meta.dirname, 'src') },
     },

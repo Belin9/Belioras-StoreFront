@@ -26,11 +26,48 @@ import { escapeHtml, SEO_BLOCK, seoBlock } from "../../src/seo/renderTags.js";
  * and `app.html`, the neutral shell every other address falls back to
  * (see scripts/netlify/vitePluginRedirects.js).
  *
- * Data comes from the catalogue seed in src/data. Products added through the
- * admin since are covered at request time instead: the edge function
- * netlify/edge-functions/product-preview.js refills a product page's tags
- * from the live API, so a shared link always shows that piece's photo.
+ * Products, the menu and the settings are read from the live API at build
+ * time (API_ORIGIN), so the sitemap lists the shop's real pieces. If the API
+ * can't be reached the build writes no product pages rather than the demo
+ * ones in src/data, and the menu and settings fall back to those files.
+ * Products added after the build are covered at request time: the edge
+ * function netlify/edge-functions/product-preview.js refills a product
+ * page's tags from the live API, so a shared link always shows that piece.
  */
+
+const LIVE_TIMEOUT_MS = 10000;
+
+/** One storefront read from the live API, or null when it can't be had. */
+async function live(apiOrigin, resource) {
+  if (!apiOrigin) return null;
+  try {
+    const res = await fetch(`${apiOrigin.replace(/\/+$/, "")}/api/v1/storefront/${resource}`, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(LIVE_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    return body?.data ?? body;
+  } catch {
+    return null;
+  }
+}
+
+/** What the pages are built from: live where possible. */
+async function loadData(root, apiOrigin) {
+  const [products, navigation, settings] = await Promise.all([
+    live(apiOrigin, "products"),
+    live(apiOrigin, "navigation"),
+    live(apiOrigin, "settings"),
+  ]);
+  if (!Array.isArray(products)) console.warn("belioras-seo: live products unavailable; writing no product pages.");
+  return {
+    products: Array.isArray(products) ? products : [],
+    navigation: Array.isArray(navigation?.items) ? navigation.items : readJson(root, "navigation.json").items,
+    settings: settings && typeof settings === "object" ? settings : readJson(root, "settings.json"),
+    categories: readJson(root, "categories.json"),
+  };
+}
 
 /** Netlify sets URL to the site's primary address; SITE_URL overrides it. */
 function siteUrl() {
@@ -44,12 +81,7 @@ function readJson(root, file) {
 }
 
 /** Every public page the build knows about, as { path, meta, lastmod?, images? }. */
-function collectPages(root, site) {
-  const settings = readJson(root, "settings.json");
-  const navigation = readJson(root, "navigation.json").items;
-  const categories = readJson(root, "categories.json");
-  const reviews = readJson(root, "reviews.json");
-  const products = ["products.json", "hair.json", "accessories.json", "catalogExtra.json"].flatMap((f) => readJson(root, f));
+function collectPages(site, { products, navigation, settings, categories }) {
 
   const pages = [{ path: "/", meta: homeSeo(site, settings) }];
 
@@ -83,10 +115,6 @@ function collectPages(root, site) {
     const available = colorways.length
       ? colorways.reduce((sum, w) => sum + Object.values(w.stock ?? {}).reduce((a, n) => a + (Number(n) || 0), 0), 0)
       : Number(product.stock) || 0;
-    const published = reviews.filter((r) => r.productId === product.id && r.status === "published");
-    const rating = published.length
-      ? Math.round((published.reduce((s, r) => s + r.rating, 0) / published.length) * 10) / 10
-      : 0;
     const category = categories.find((c) => c.id === product.collectionId);
     const meta = productSeo(site, product, {
       images,
@@ -94,8 +122,8 @@ function collectPages(root, site) {
       category: product.collectionId
         ? { label: category?.name ?? titleCase(product.collectionId), url: `/${product.collectionId}` }
         : null,
-      rating,
-      reviewCount: published.length,
+      rating: Number(product.rating) || 0,
+      reviewCount: Number(product.reviewCount) || 0,
     });
     pages.push({
       path: meta.path,
@@ -138,7 +166,7 @@ function fileFor(pagePath) {
   return pagePath === "/" ? "index.html" : `${pagePath.replace(/^\/+/, "")}.html`;
 }
 
-export default function seoPlugin() {
+export default function seoPlugin(apiOrigin) {
   let root = process.cwd();
   let outDir = "dist";
 
@@ -158,11 +186,11 @@ export default function seoPlugin() {
 
     // So /sitemap.xml and /robots.txt can be checked with `npm run dev`.
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const site = `http://${req.headers.host}`;
         if (req.url === "/sitemap.xml") {
           res.setHeader("Content-Type", "application/xml; charset=utf-8");
-          return res.end(sitemapXml(collectPages(root, site), site));
+          return res.end(sitemapXml(collectPages(site, await loadData(root, apiOrigin)), site));
         }
         if (req.url === "/robots.txt") {
           res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -172,7 +200,7 @@ export default function seoPlugin() {
       });
     },
 
-    closeBundle() {
+    async closeBundle() {
       const shellPath = path.join(outDir, "index.html");
       if (!fs.existsSync(shellPath)) return;
       const shell = fs.readFileSync(shellPath, "utf8");
@@ -180,7 +208,7 @@ export default function seoPlugin() {
       if (!block.test(shell)) throw new Error("belioras-seo: the <!--seo--> marker is missing from index.html");
 
       const site = siteUrl();
-      const pages = collectPages(root, site);
+      const pages = collectPages(site, await loadData(root, apiOrigin));
 
       fs.writeFileSync(path.join(outDir, "app.html"), shell);
       for (const page of pages) {
