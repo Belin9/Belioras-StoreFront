@@ -22,15 +22,10 @@ import taxonomySeed from "../../data/taxonomy.json";
 import heroSeed from "../../data/heroSlides.json";
 import instagramSeed from "../../data/instagram.json";
 import settingsSeed from "../../data/settings.json";
-import catalogSeed from "../../data/catalogSeed";
-import ordersSeed from "../../data/ordersSeed";
 import { migrateNavigation, migrateProduct } from "../catalog/legacyTypes";
-import transactionsSeed from "../../data/transactionsSeed";
 import colorsSeed from "../../data/colorsSeed";
 import categoriesSeed from "../../data/categoriesSeed";
 import rolesSeed from "../../data/rolesSeed";
-import { couponsSeed } from "../../data/couponsSeed";
-import { reviewsSeed } from "../../data/reviewsSeed";
 
 /* KEY PREFIX */
 const KEY_PREFIX = "belioras:content:";
@@ -75,7 +70,10 @@ const DOMAINS = {
   // component state and was gone on reload. They are ordinary domains here —
   // the same rev reconciliation, the same per-item merge.
   products: {
-    seed: catalogSeed,
+    // Empty, never the demo catalogue: a first visit while the API can't be
+    // reached shows no pieces rather than fake ones nobody can buy. The rev is
+    // the demo seed's last, so a browser's stored mirror is kept.
+    seed: { rev: 16, items: [] },
     collection: "items",
     // Server-owned: a mirror `productSync` refreshes from `/products`. Every
     // storefront read, the stock maths and the in-use guards read it
@@ -83,7 +81,7 @@ const DOMAINS = {
     mirror: true,
     // A product's flat `type` became a Subcategory tag (see legacyTypes.js).
     upgrade: {
-      from: catalogSeed.rev - 1,
+      from: 15,
       run: (stored) => ({
         ...stored,
         items: (stored.items ?? []).map((p) => migrateProduct(p, getState("categories").items)),
@@ -104,15 +102,15 @@ const DOMAINS = {
   // what the dashboard last read — never seeded with the demo fixtures, which
   // would otherwise count as real orders holding stock — and the rev bump
   // drops any orders a browser kept from before they moved.
-  orders: { seed: { rev: ordersSeed.rev + 1, items: [] }, collection: "items", mirror: true },
+  orders: { seed: { rev: 4, items: [] }, collection: "items", mirror: true },
   // Discount codes. Global-only — no per-product/category scoping.
-  coupons: { seed: { rev: couponsSeed.rev + 1, items: [] }, collection: "items", mirror: true },
+  coupons: { seed: { rev: 3, items: [] }, collection: "items", mirror: true },
   // Product reviews. status: pending | published | hidden — only published is ever shown on the storefront.
   // Server-owned: the moderation queue as the dashboard last read it.
-  reviews: { seed: { rev: reviewsSeed.rev + 1, items: [] }, collection: "items", mirror: true },
+  reviews: { seed: { rev: 2, items: [] }, collection: "items", mirror: true },
   // Payments and refunds against those orders. Read-only today; registered here
   // so checkout can record a payment once a provider is connected.
-  transactions: { seed: { rev: transactionsSeed.rev + 1, items: [] }, collection: "items", mirror: true },
+  transactions: { seed: { rev: 4, items: [] }, collection: "items", mirror: true },
   // Dashboard roles and what each may see or change (Team → Roles).
   // Server-owned (`/roles`): what the server checks on every request. The
   // shipped roles are the floor until the first read.
