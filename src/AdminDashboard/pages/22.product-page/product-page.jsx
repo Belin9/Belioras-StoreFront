@@ -8,64 +8,56 @@ import { getSettings, updateSettings } from "../../../services/content/settingsA
 import { PanelRows } from "@/AdminDashboard/components/Panel";
 import SaveBar from "@/AdminDashboard/components/SaveBar";
 import { serverKnows } from "@/api/serverFields";
-import { ExtraRowsPanel, MAX_EXTRA_ROWS, PolicyRowsPanel, TrustRowPanel } from "./sections/ProductPagePanels";
-
-const ROWS = ["trust", "shipping", "preOrder", "returns", "responsible"];
-
-/** Has the server stored rows of staff's own yet? Until then they are left out of the save. */
-const extraReady = (settings) => Array.isArray(settings?.productPage?.extra);
+import { MAX_TRUST, RowsPanel, TrustRowPanel } from "./sections/ProductPagePanels";
+import { MAX_ROWS, hasRows, legacyFrom, rowsFrom } from "@/utils/productPageRows";
 
 function toFormValues(settings) {
   const page = settings?.productPage ?? {};
   return {
-    // Always four slots, so the form has a row for each trust line.
-    productTrust: [0, 1, 2, 3].map((i) => ({ icon: page.trust?.[i]?.icon ?? "star", text: page.trust?.[i]?.text ?? "" })),
-    // On unless switched off: turning a row off keeps its text for later.
-    productShow: Object.fromEntries(ROWS.map((k) => [k, page.show?.[k] !== false])),
-    productShipping: page.shipping ?? "",
-    productPreOrder: page.preOrder ?? "",
-    productReturns: page.returns ?? "",
-    productResponsible: page.responsible ?? "",
-    productExtra: (Array.isArray(page.extra) ? page.extra : []).map((r) => ({
-      title: r.title ?? "",
-      icon: r.icon ?? "info",
-      text: r.text ?? "",
-      show: r.show !== false,
-    })),
+    productTrust: (page.trust ?? []).slice(0, MAX_TRUST).map((l) => ({ icon: l?.icon ?? "star", text: l?.text ?? "" })),
+    // On unless switched off: turning the lines off keeps them for later.
+    productShow: { trust: page.show?.trust !== false },
+    productRows: rowsFrom(page),
   };
 }
 
-function toPayload(values, withExtra) {
+function toPayload(values, withRows, stored) {
+  const rows = (values.productRows ?? [])
+    .filter((r) => r.title?.trim() || r.text?.trim())
+    .slice(0, MAX_ROWS)
+    .map((r) => ({ id: r.id, kind: r.kind, title: r.title.trim(), icon: r.icon, text: r.text.trim(), show: r.show !== false }));
+  const legacy = legacyFrom(rows, stored);
   return {
     productPage: {
       trust: (values.productTrust ?? []).filter((l) => l.text?.trim()).map((l) => ({ icon: l.icon, text: l.text.trim() })),
-      shipping: (values.productShipping ?? "").trim(),
-      preOrder: (values.productPreOrder ?? "").trim(),
-      returns: (values.productReturns ?? "").trim(),
-      responsible: (values.productResponsible ?? "").trim(),
-      show: { ...(values.productShow ?? {}) },
-      ...(withExtra
-        ? {
-            extra: (values.productExtra ?? [])
-              .filter((r) => r.title?.trim() || r.text?.trim())
-              .slice(0, MAX_EXTRA_ROWS)
-              .map((r) => ({ title: r.title.trim(), icon: r.icon, text: r.text.trim(), show: r.show !== false })),
-          }
-        : {}),
+      shipping: legacy.shipping,
+      preOrder: legacy.preOrder,
+      returns: legacy.returns,
+      responsible: legacy.responsible,
+      show: { trust: values.productShow?.trust !== false, ...legacy.show },
+      // The ordered list only once the server stores it: it refuses keys it doesn't know.
+      ...(withRows ? { rows } : {}),
     },
   };
 }
 
+/** Rows added, deleted, renamed, re-iconned or moved, compared with what is stored. */
+function reshaped(rows, page) {
+  const shape = (list) => JSON.stringify((list ?? []).map((r) => [r.id, r.title.trim(), r.icon]));
+  return shape(rows) !== shape(rowsFrom(page));
+}
+
 /**
- * Everything under Add to bag on every product page: the trust lines, the
- * standard policy rows (Shipping, Pre-Order, Return & Refund, Responsible
- * Production) and rows staff add themselves. A piece's own Description,
- * Details, Size Guide and Care rows are written on the piece, in Products.
+ * Everything under Add to bag on every product page: the trust lines and
+ * the rows (Shipping, Pre-Order, Return & Refund, Responsible Production and
+ * any staff add), each added, renamed, reordered and deleted here. A
+ * piece's own Description, Details, Size Guide and Care rows are written on
+ * the piece, in Products.
  */
 export default function DashProductPage() {
   const { toast } = useToast();
   const { data: settings, loading } = useAsyncData(getSettings, []);
-  const ready = extraReady(settings);
+  const ready = hasRows(settings?.productPage);
 
   const {
     register,
@@ -75,8 +67,9 @@ export default function DashProductPage() {
     handleSubmit,
     reset,
     formState: { isSubmitting, isDirty },
-  } = useForm({ defaultValues: { productExtra: [] } });
-  const { fields, append, remove, move } = useFieldArray({ control, name: "productExtra" });
+  } = useForm({ defaultValues: { productRows: [], productTrust: [] } });
+  const rowsField = useFieldArray({ control, name: "productRows" });
+  const trustField = useFieldArray({ control, name: "productTrust" });
 
   /* Side Effect */
   useEffect(() => {
@@ -85,9 +78,15 @@ export default function DashProductPage() {
 
   const onSubmit = async (values) => {
     try {
-      const saved = await updateSettings(toPayload(values, ready));
-      reset(toFormValues(saved));
-      toast(ready || !values.productExtra?.length ? "Product page saved." : "Saved. Your own rows will save once the server is updated.", "success");
+      const saved = await updateSettings(toPayload(values, ready, settings?.productPage));
+      if (ready || !reshaped(values.productRows, saved?.productPage)) {
+        reset(toFormValues(saved));
+        toast("Product page saved.", "success");
+      } else {
+        // Kept on screen so nothing typed is lost, though it can't be stored yet.
+        reset(values);
+        toast("Texts saved. New rows, names, order and deletions will save once the server is updated.", "success");
+      }
     } catch (err) {
       toast(err.message ?? "Could not save the product page.", "error");
     }
@@ -116,9 +115,8 @@ export default function DashProductPage() {
           piece itself, in Products.
         </p>
         <PanelRows>
-          <TrustRowPanel register={register} watch={watch} setValue={setValue} />
-          <PolicyRowsPanel register={register} watch={watch} setValue={setValue} />
-          <ExtraRowsPanel register={register} watch={watch} setValue={setValue} fields={fields} append={append} remove={remove} move={move} ready={ready} />
+          <TrustRowPanel register={register} watch={watch} setValue={setValue} {...trustField} />
+          <RowsPanel register={register} watch={watch} setValue={setValue} {...rowsField} ready={ready} />
         </PanelRows>
       </div>
 

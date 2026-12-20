@@ -184,20 +184,29 @@ The texts are plain text (blank lines, "- " bullets, **bold**), so store them as
 
 **Done when:** you change the Shipping text in the dashboard, save, reload, and the product page shows the new text.
 
-### 9a. Rows staff add themselves (December 2026)
+### 9a. Rows staff add, rename, reorder and delete (December 2026)
 
-These texts now have their own dashboard page, **Dashboard → Product page** (same permission as Settings). It also lets staff add rows of their own, such as Payment or Delivery & duties, shown on every product page after the standard rows:
+These texts now have their own dashboard page, **Dashboard → Product page** (same permission as Settings). It manages the rows under Add to bag as one list, like the old site: staff add, rename, re-icon, reorder, hide and delete any row, the four standard ones included. The trust lines become a list of up to 4 that staff add to, reorder and delete; that already saves through `trust`, with nothing new needed.
 
 ```js
 productPage: {
   // …everything above, plus:
-  extra: [{ title: string, icon: "info" | "card" | "truck" | "globe" | "clock" | "gift" | "heart" | "sparkles" | "shield" | "leaf", text: string, show: boolean }], // 0–6 rows, in order
+  rows: [{
+    id: string,                            // stable: "shipping", "preOrder", "returns", "responsible", or "row-k3x9a2" for added rows
+    kind: "shipping" | "returns" | "text", // shipping also shows the live rates, returns the piece's own returns line
+    title: string,                         // up to 40 characters
+    icon: "info" | "card" | "truck" | "return" | "globe" | "clock" | "gift" | "heart" | "sparkles" | "shield" | "leaf",
+    text: string,                          // plain text, **bold** and "- " bullets, up to 4000 characters
+    show: boolean,
+  }],                                      // 0–10, in display order
 }
 ```
 
-**Server:** accept and return `productPage.extra`. Suggested limits: up to 6 rows, titles up to 40 characters, texts up to 4000. Return `extra: []` when there are none: the dashboard only sends `extra` once a settings response has carried it, and until then it shows "Waiting on a server update" on that panel.
+**Server:** accept and return `productPage.rows`, stored as sent and in order. Return `rows: []` when there are none. Keep the existing `shipping`, `preOrder`, `returns`, `responsible` and `show` fields as they are: the dashboard keeps sending them, written from the standard rows.
 
-**Done when:** you add a row called "Payment" in Dashboard → Product page, save, reload, and every product page shows a Payment row.
+Until a settings response carries `rows`, the dashboard leaves it out of the save, because the server refuses unknown keys. The four standard rows' texts and on/off switches still save through the older fields, and the panel shows "Waiting on a server update" for new rows, names, order and deletions.
+
+**Done when:** in Dashboard → Product page you rename "Responsible Production", add a row "Payment", move it to the top, delete "Pre-Order Policy", save, reload, and the product page shows exactly that.
 
 ## 10. Products: `isPreOrder`
 

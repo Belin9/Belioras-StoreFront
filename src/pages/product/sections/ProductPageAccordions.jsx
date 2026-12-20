@@ -1,6 +1,6 @@
 /* Product Page Accordions: Description, Size Guide, Details, Care and the policies */
 import { Link } from "react-router-dom";
-import { Clock, Droplets, Info, Layers, Leaf, RotateCcw, Ruler, Truck } from "lucide-react";
+import { Droplets, Info, Layers, Ruler } from "lucide-react";
 
 import CareIcon from "../../../components/storefront/CareIcon";
 import RichText from "../../../components/shared/RichText";
@@ -12,14 +12,15 @@ import { useContentVersion } from "../../../context/ContentContext";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getSettings } from "../../../services/content/settingsApi";
 import { splitCare } from "../../../utils/careSymbols";
+import { STANDARD_ROWS, visibleRows } from "../../../utils/productPageRows";
 import { ROW_ICONS } from "../../../utils/trustIcons";
 import { isNonReturnable } from "../../../utils/checkout";
 
 /**
- * The rows under Add to bag. The policy texts and staff's own rows are
- * written in Dashboard › Product page (an empty text hides its row); the shipping rates come from
- * the shipping zones and the returns line from the piece itself, so neither
- * can disagree with checkout.
+ * The rows under Add to bag: the piece's own rows, then the rows staff
+ * order and write in Dashboard › Product page (utils/productPageRows). The
+ * shipping rates come from the shipping zones and the returns line from the
+ * piece itself, so neither can disagree with checkout.
  */
 export default function ProductPageAccordions({ product }) {
   const { t } = useLanguage();
@@ -27,8 +28,6 @@ export default function ProductPageAccordions({ product }) {
   const { data: settings } = useAsyncData(getSettings, [version]);
   const details = [...(product.details ?? []), ...(product.materials ?? [])];
   const texts = settings?.productPage ?? {};
-  // A row switched off in Dashboard › Product page is hidden; its text is kept.
-  const on = (key) => texts.show?.[key] !== false;
   const chartKind = sizeChartKindFor(product);
 
   return (
@@ -75,56 +74,36 @@ export default function ProductPageAccordions({ product }) {
         </Accordion>
       )}
 
-      {on("shipping") && (
-      <Accordion icon={Truck} title={t("pdp.shippingRow", "Shipping Policy")}>
-        <ShippingRates zones={settings?.shipping?.zones ?? []} />
-        <RichText text={texts.shipping} className="mt-4" />
-        <p className="mt-4">
-          <Link to="/shipping-policy" className={linkClass}>
-            {t("pdp.shippingPolicyLink", "Shipping & delivery details")}
-          </Link>
-        </p>
-      </Accordion>
-      )}
-
-      {on("preOrder") && texts.preOrder?.trim() && (
-        <Accordion icon={Clock} title={t("pdp.preOrder", "Pre-Order Policy")}>
-          <RichText text={texts.preOrder} />
+      {visibleRows(texts).map((row) => (
+        <Accordion key={row.id} icon={ROW_ICONS[row.icon] ?? Info} title={rowTitle(row, t)}>
+          {row.kind === "shipping" && <ShippingRates zones={settings?.shipping?.zones ?? []} />}
+          {row.kind === "returns" && (
+            <p className="mb-4 leading-relaxed text-espresso">
+              {isNonReturnable(product)
+                ? t(
+                    "pdp.returnsSealed",
+                    "Returnable within 14 days only while unopened and sealed. Once opened, hair cannot be returned, for hygiene reasons.",
+                  )
+                : t("pdp.returnsStandard", "Unworn pieces with their tags attached can be returned within 14 days.")}
+            </p>
+          )}
+          <RichText text={row.text} className={row.kind === "shipping" ? "mt-4" : undefined} />
+          {row.kind === "shipping" && (
+            <p className="mt-4">
+              <Link to="/shipping-policy" className={linkClass}>
+                {t("pdp.shippingPolicyLink", "Shipping & delivery details")}
+              </Link>
+            </p>
+          )}
+          {row.kind === "returns" && (
+            <p className="mt-4">
+              <Link to="/return-and-refund-policy" className={linkClass}>
+                {t("pdp.returnsPolicyLink", "Read the full Return & Refund Policy")}
+              </Link>
+            </p>
+          )}
         </Accordion>
-      )}
-
-      {on("returns") && (
-      <Accordion icon={RotateCcw} title={t("pdp.returnsRow", "Return & Refund Policy")}>
-        <p className="leading-relaxed text-espresso">
-          {isNonReturnable(product)
-            ? t(
-                "pdp.returnsSealed",
-                "Returnable within 14 days only while unopened and sealed. Once opened, hair cannot be returned, for hygiene reasons.",
-              )
-            : t("pdp.returnsStandard", "Unworn pieces with their tags attached can be returned within 14 days.")}
-        </p>
-        <RichText text={texts.returns} className="mt-4" />
-        <p className="mt-4">
-          <Link to="/return-and-refund-policy" className={linkClass}>
-            {t("pdp.returnsPolicyLink", "Read the full Return & Refund Policy")}
-          </Link>
-        </p>
-      </Accordion>
-      )}
-
-      {on("responsible") && texts.responsible?.trim() && (
-        <Accordion icon={Leaf} title={t("pdp.responsible", "Responsible Production")}>
-          <RichText text={texts.responsible} />
-        </Accordion>
-      )}
-
-      {(Array.isArray(texts.extra) ? texts.extra : [])
-        .filter((row) => row?.show !== false && row?.title?.trim() && row?.text?.trim())
-        .map((row, i) => (
-          <Accordion key={`${row.title}-${i}`} icon={ROW_ICONS[row.icon] ?? Info} title={row.title}>
-            <RichText text={row.text} />
-          </Accordion>
-        ))}
+      ))}
     </div>
   );
 }
@@ -144,6 +123,14 @@ function Accordion({ icon: Icon, title, children }) {
       <div className="py-5 pl-[32px] text-sm text-espresso-soft">{children}</div>
     </details>
   );
+}
+
+// A standard row still under its own name is translated; a renamed or added row shows as written.
+const TITLE_KEYS = { shipping: "pdp.shippingRow", preOrder: "pdp.preOrder", returns: "pdp.returnsRow", responsible: "pdp.responsible" };
+
+function rowTitle(row, t) {
+  const standard = STANDARD_ROWS.find((s) => s.id === row.id);
+  return standard && standard.title === row.title.trim() ? t(TITLE_KEYS[row.id], row.title) : row.title;
 }
 
 const linkClass = "underline underline-offset-2 hover:text-gold-700";
