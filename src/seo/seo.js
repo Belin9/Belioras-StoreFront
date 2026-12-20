@@ -230,6 +230,12 @@ export function catalogSeo(siteUrl, { path, label, trail = [] }) {
  * the build: every photo across colours, units available, the category's name
  * and address, and the review summary.
  */
+/** A price for a share preview: "€249", or "€249.50" when it has cents. */
+function previewPrice(value) {
+  const n = Number(value) || 0;
+  return `€${Number.isInteger(n) ? n : n.toFixed(2)}`;
+}
+
 export function productSeo(siteUrl, product, { images = [], available = 0, category, rating = 0, reviewCount = 0 } = {}) {
   const path = `/product/${product.slug}`;
   const url = absoluteUrl(siteUrl, path);
@@ -283,10 +289,12 @@ export function productSeo(siteUrl, product, { images = [], available = 0, categ
     description: clip(product.description || `${product.name} at Belioras.`),
     path,
     image: photos[0],
-    // Shared links show the piece's name and photo only; the description
-    // stays in <meta name="description"> for search results.
+    // Shared links show the piece's name, photo and a short price line. The
+    // line must be there: without og:description, WhatsApp and iMessage fall
+    // back to <meta name="description"> and show the long product text, which
+    // stays for search results only.
     previewTitle: product.name,
-    previewDescription: false,
+    previewDescription: `${previewPrice(product.price)} · ${SITE_NAME}`,
     type: "product",
     product: { price, currency: CURRENCY, available: available > 0 },
     jsonLd: [jsonProduct, breadcrumbJsonLd(siteUrl, trail)],
@@ -307,7 +315,8 @@ export function headTags(meta, siteUrl) {
   const sized = image !== absoluteUrl(siteUrl, meta.image ?? DEFAULT_IMAGE) || !meta.image;
   const url = meta.path ? absoluteUrl(siteUrl, meta.path) : undefined;
   const previewTitle = meta.previewTitle ?? title;
-  const previewDescription = meta.previewDescription === false ? null : description;
+  // A page may give shared links their own line, or none (false); otherwise they use the description.
+  const previewDescription = meta.previewDescription === false ? null : (meta.previewDescription ?? description);
   const m = (key, content, attr = "name") => content != null && { tag: "meta", attrs: { [attr]: key, content: String(content) } };
   const og = (key, content) => m(key, content, "property");
 
