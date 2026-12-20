@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { Lock, ShoppingBag } from "lucide-react";
+import { Lock, MessageCircle, ShoppingBag } from "lucide-react";
 
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
@@ -14,7 +14,8 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useScopedStorage } from "../../hooks/useScopedStorage";
-import { placeOrder as payAndPlace } from "../../services/sales/checkoutApi";
+import { PAYMENTS_OFF_MESSAGE, paymentsOpen, placeOrder as payAndPlace } from "../../services/sales/checkoutApi";
+import { whatsappHref } from "../../components/layout/chat/chatApi";
 import { PAYMENT_METHODS, getPaymentConfig } from "../../services/sales/paymentsApi";
 import { cn } from "../../utils/cn";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -38,6 +39,9 @@ export default function CheckoutPage() {
   const { data: catalog } = useAsyncData(getProducts, []);
   const { data: payments } = useAsyncData(getPaymentConfig, []);
   const onStripe = payments?.provider === "stripe";
+  // Known to have no way to pay (no Stripe, no test stand-in): say so up front
+  // rather than let the shopper fill the form for an order that can't be placed.
+  const paymentsOff = Boolean(payments) && !paymentsOpen(payments);
   const [savedAddresses] = useScopedStorage("belioras:addresses", [], user?.id);
 
   const [coupon, setCoupon] = useState(null);
@@ -177,7 +181,9 @@ export default function CheckoutPage() {
 
           <section aria-labelledby="payment-heading" className="border border-umber-50 bg-ivory-50 p-6">
             <h2 id="payment-heading" className="font-display text-xl tracking-wide text-espresso">Payment</h2>
-            {onStripe ? (
+            {paymentsOff ? (
+              <PaymentsOff whatsapp={settings?.contact?.whatsapp} items={items} />
+            ) : onStripe ? (
               <p className="mt-3 text-[14px] leading-relaxed text-espresso">
                 Card, Apple Pay, Google Pay, PayPal or Klarna — you choose on the next page.
               </p>
@@ -201,6 +207,7 @@ export default function CheckoutPage() {
               ))}
             </div>
             )}
+            {!paymentsOff && (
             <p className="mt-4 flex items-start gap-2 text-[12px] leading-relaxed text-espresso-soft">
               <Lock className="mt-0.5 size-3.5 shrink-0 text-gold-700" aria-hidden="true" />
               {onStripe
@@ -209,6 +216,7 @@ export default function CheckoutPage() {
                   ? "Test mode: the payment is simulated and nothing is charged."
                   : "You pay on our payment provider's secure page. Card details never touch this site."}
             </p>
+            )}
           </section>
 
           {/* EU withdrawal rights allow 14 days to change your mind, with a
@@ -229,7 +237,7 @@ export default function CheckoutPage() {
           )}
 
           <div className="flex flex-wrap items-center gap-4">
-            <Button type="submit" size="lg" loading={placing}>
+            <Button type="submit" size="lg" loading={placing} disabled={paymentsOff}>
               {/* Always euros: that is what the card or PayPal is charged. The
                   summary beside it says so when another currency is shown. */}
               Pay {totals.shippable ? formatCurrency(totals.total, "EUR", locale) : ""} and place order
@@ -258,5 +266,24 @@ export default function CheckoutPage() {
         />
       </form>
     </PageShell>
+  );
+}
+
+/** Shown instead of the payment choices while the shop can't take payments. */
+function PaymentsOff({ whatsapp, items }) {
+  const bag = items.map((i) => `${i.quantity} × ${i.name}${i.size ? ` (${i.size})` : ""}${i.color ? `, ${i.color}` : ""}`).join("\n");
+  const wa = whatsappHref(whatsapp, `Hi Belioras, I'd like to order:\n${bag}`);
+  return (
+    <div className="mt-3 space-y-3">
+      <p className="text-[14px] leading-relaxed text-espresso">{PAYMENTS_OFF_MESSAGE}</p>
+      <a
+        href={wa ?? "/contact-us"}
+        {...(wa && { target: "_blank", rel: "noopener noreferrer" })}
+        className="inline-flex items-center gap-2 text-[13px] font-medium text-gold-700 underline underline-offset-4 hover:text-espresso"
+      >
+        <MessageCircle className="size-4" aria-hidden="true" />
+        {wa ? "Order on WhatsApp" : "Contact us to order"}
+      </a>
+    </div>
   );
 }

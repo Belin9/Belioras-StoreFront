@@ -1,5 +1,6 @@
 /* Checkout */
 import { createOrder, simulatePayment, startPayment } from "./ordersApi";
+import { ApiError } from "@/api/error";
 import { getPaymentConfig } from "./paymentsApi";
 
 /**
@@ -20,11 +21,21 @@ import { getPaymentConfig } from "./paymentsApi";
  * the browser is on its way to Stripe.
  */
 
+/** Whether the shop can take a payment: Stripe connected, or the server's test stand-in. */
+export function paymentsOpen(config) {
+  return config?.provider === "stripe" || Boolean(config?.simulated);
+}
+
+export const PAYMENTS_OFF_MESSAGE = "Online payment isn't switched on yet, so this order can't be placed here. Message us and we'll arrange it with you.";
+
 /** What the return page needs to read a guest's order, kept for the trip to Stripe and back. */
 export const PENDING_KEY = "belioras:pending-payment";
 
 export async function placeOrder(payload, { method = "card" } = {}) {
-  const { provider } = await getPaymentConfig();
+  const { provider, simulated } = await getPaymentConfig();
+  // No way to pay yet: stop before the order exists, or it would hold its
+  // stock while the server refuses the payment.
+  if (!paymentsOpen({ provider, simulated })) throw new ApiError(PAYMENTS_OFF_MESSAGE, 503);
   const order = await createOrder(payload);
   if (provider !== "stripe") {
     return { order: await simulatePayment(order.id, { method, email: order.email }) };
