@@ -6,7 +6,13 @@ import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getRecentReviews } from "../../../services/catalog/reviewsApi";
 
 export default function TestimonialsSection() {
-  const { data: reviews = [], loading } = useAsyncData(getRecentReviews, []);
+  // data is null until it loads and when the request fails, so a default in
+  // the destructure (which only covers undefined) would crash the home page.
+  const { data, loading } = useAsyncData(getRecentReviews, []);
+  const reviews = Array.isArray(data) ? data : [];
+
+  // No published reviews yet: leave the section out rather than show a heading over nothing.
+  if (!loading && !reviews.length) return null;
 
   return (
     <section
