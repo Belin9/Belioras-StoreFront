@@ -38,7 +38,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <FooterBottomBar taxNote={settings?.tax?.note} />
+      <FooterBottomBar />
     </footer>
   );
 }
