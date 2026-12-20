@@ -17,6 +17,34 @@ import { authPath, resourcePath, routes } from "@/api/routes";
 const REALM = "customer";
 const path = (name) => authPath(routes.auth[name], REALM);
 
+/**
+ * Whether this browser was last signed in: "1", "0", or absent (never
+ * recorded). Not a secret, only a hint: it lets a guest's page load skip the
+ * refresh call, which would answer 401 on every visit, and costs a request
+ * through the Netlify proxy each time. Absent still tries once, so shoppers
+ * signed in before the hint existed are not signed out by it.
+ */
+const HINT_KEY = "belioras:signed-in";
+
+function readHint() {
+  try {
+    return localStorage.getItem(HINT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+// Every way a session starts or ends goes through the token: sign-in,
+// register, a restore, sign-out, and a refresh the server refused.
+onTokenChange((realm, token) => {
+  if (realm !== REALM) return;
+  try {
+    localStorage.setItem(HINT_KEY, token ? "1" : "0");
+  } catch {
+    // Private mode or storage off: every load simply asks, as before.
+  }
+});
+
 function adopt({ accessToken: token }) {
   setAccessToken(REALM, token ?? null);
 }
@@ -49,6 +77,7 @@ export async function customerLogout() {
 /** Rebuilds the session after a reload from the refresh cookie. Rejects when there is none. */
 export async function customerRestore() {
   if (accessToken(REALM)) return customerMe();
+  if (readHint() === "0") return null;
   const session = await refreshSession(REALM);
   return session?.user ?? (await customerMe());
 }
