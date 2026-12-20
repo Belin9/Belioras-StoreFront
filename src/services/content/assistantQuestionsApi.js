@@ -9,11 +9,33 @@ import { audited } from "../auth/audited";
  * and whether she found an answer: no name, no contact, nothing else.
  */
 
+/**
+ * Set for the rest of the visit once the server answers that it has no
+ * question log yet (404/405), so each question doesn't send another failing
+ * request through the Netlify proxy. The next visit asks again.
+ */
+const NO_LOG_KEY = "belioras:bella-no-log";
+
+function logMissing() {
+  try {
+    return sessionStorage.getItem(NO_LOG_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Never in the shopper's way: a question that can't be logged is simply not kept. */
 export function logQuestion(text, answered) {
   const clean = String(text ?? "").trim().slice(0, 200);
-  if (!clean) return;
-  http.post(resourcePath(routes.assistantQuestions, "customer"), { text: clean, answered: Boolean(answered) }, { realm: "customer" }).catch(() => {});
+  if (!clean || logMissing()) return;
+  http.post(resourcePath(routes.assistantQuestions, "customer"), { text: clean, answered: Boolean(answered) }, { realm: "customer" }).catch((err) => {
+    if (err?.status !== 404 && err?.status !== 405) return;
+    try {
+      sessionStorage.setItem(NO_LOG_KEY, "1");
+    } catch {
+      // storage off: keep trying, harmlessly
+    }
+  });
 }
 
 /** Newest first. A 404 means the server doesn't keep them yet. */
