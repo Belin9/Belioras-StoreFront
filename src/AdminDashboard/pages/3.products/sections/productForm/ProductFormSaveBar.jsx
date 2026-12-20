@@ -9,12 +9,14 @@ export default function ProductFormSaveBar({ isEdit, status, submitting, onSave,
 
   return (
     <div className={cn("sticky bottom-0 z-20 -mx-5 border-t border-umber-50 bg-ivory-50/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8", className)}>
-      <div className="flex items-center justify-between gap-3">
+      {/* Below 480px the state line sits above and the two buttons share the
+          full width, so neither is pushed off a small phone's screen. */}
+      <div className="flex flex-col gap-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between min-[480px]:gap-3">
         <span className="inline-flex min-w-0 items-center gap-2 truncate text-[12px] text-espresso-soft">
           <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", labels.live ? "bg-success" : "bg-umber-100")} />
           {labels.state}
         </span>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="grid shrink-0 grid-cols-2 gap-2 min-[480px]:flex min-[480px]:items-center">
           <Button size="sm" variant="ghost" disabled={submitting} onClick={() => onSave("draft")}>
             {labels.secondary}
           </Button>

@@ -115,7 +115,7 @@ export default function OrdersRefundDialog({ order, onClose, onRefund }) {
 
         {error && <p role="alert" className="border-l-2 border-error py-1 pl-3 text-[13px] text-error">{error}</p>}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-umber-50 pt-4">
+        <div className="surface-header sticky -bottom-5 z-10 -mx-6 -mb-5 mt-2 border-t border-umber-50 px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-espresso-soft">A credit note is issued and the customer is emailed.</p>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>

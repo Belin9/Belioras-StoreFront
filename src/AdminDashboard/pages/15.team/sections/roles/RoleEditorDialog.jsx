@@ -148,7 +148,7 @@ export default function RoleEditorDialog({ open, role, roles, onClose, onSave })
 
         {error && <p role="alert" className="border-l-2 border-error py-1 pl-3 text-[13px] text-error">{error}</p>}
 
-        <div className="flex justify-end gap-2 border-t border-umber-50 pt-4">
+        <div className="surface-header sticky -bottom-5 z-10 -mx-6 -mb-5 mt-2 border-t border-umber-50 px-6 py-3 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>{locked ? "Close" : "Cancel"}</Button>
           {!locked && <Button type="submit" loading={saving}>{role ? "Save role" : "Create role"}</Button>}
         </div>

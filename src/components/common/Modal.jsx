@@ -97,7 +97,7 @@ export default function Modal({ open, onClose, title, width = "max-w-lg", bare =
         </header>
         )}
 
-        <div className={bodyClassName ?? cn("overflow-y-auto", bare ? "max-h-[92dvh] p-5 sm:max-h-[88vh] sm:p-8" : "max-h-[70vh] px-6 py-5")}>{children}</div>
+        <div className={bodyClassName ?? cn("overflow-y-auto", bare ? "max-h-[92dvh] p-5 sm:max-h-[88vh] sm:p-8" : "max-h-[calc(100dvh-9rem)] px-6 py-5 sm:max-h-[70vh]")}>{children}</div>
       </div>
     </div>
   );

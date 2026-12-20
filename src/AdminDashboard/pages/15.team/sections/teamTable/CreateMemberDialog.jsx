@@ -145,7 +145,7 @@ export function CreateMemberDialog({ open, roles, onClose, onCreate }) {
             </p>
           )}
 
-          <div className="flex justify-end border-t border-umber-50 pt-4">
+          <div className="surface-header sticky -bottom-5 z-10 -mx-6 -mb-5 mt-2 border-t border-umber-50 px-6 py-3 flex justify-end">
             <Button onClick={onClose}>Done</Button>
           </div>
         </div>
@@ -215,7 +215,7 @@ export function CreateMemberDialog({ open, roles, onClose, onCreate }) {
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-umber-50 pt-4">
+          <div className="surface-header sticky -bottom-5 z-10 -mx-6 -mb-5 mt-2 border-t border-umber-50 px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[12px] text-espresso-soft">They must change this before they reach the dashboard.</p>
             <div className="flex gap-2">
               <Button variant="ghost" onClick={onClose}>

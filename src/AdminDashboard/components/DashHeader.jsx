@@ -4,8 +4,11 @@ import { ArrowUpRight, Menu } from "lucide-react";
 
 export default function DashHeader({ title, description, trail = [], onMenuToggle, showMenuButton = true, actionsRef }) {
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-umber-50 bg-ivory-50/95 px-5 py-5 backdrop-blur sm:px-8 lg:px-10">
-      <div className="flex min-w-0 items-center gap-3">
+    // Wraps: when a page's buttons and the title can't share one line (a small
+    // phone, or a page with two actions), the buttons drop to a row of their
+    // own instead of squeezing the title to nothing or running off-screen.
+    <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-umber-50 bg-ivory-50/95 px-5 py-4 backdrop-blur sm:px-8 sm:py-5 lg:px-10">
+      <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
         {showMenuButton && (
           <button
             type="button"
@@ -41,7 +44,7 @@ export default function DashHeader({ title, description, trail = [], onMenuToggl
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
         {/* Opens in a new tab: an admin checking the storefront mid-edit should
             not lose their place in the dashboard. Icon-only on a phone, so a
             page's own action still fits beside it. */}
