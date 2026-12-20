@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import FloatingActions from "@/components/layout/FloatingActions";
 import FloatingLanguage from "@/components/layout/FloatingLanguage";
 import CookieConsent from "@/components/layout/CookieConsent";
+import BagSync from "@/components/layout/BagSync";
 
 export default function StorefrontLayout() {
   return (
@@ -18,6 +19,7 @@ export default function StorefrontLayout() {
       <FloatingActions />
       <FloatingLanguage />
       <CookieConsent />
+      <BagSync />
     </div>
   );
 }
