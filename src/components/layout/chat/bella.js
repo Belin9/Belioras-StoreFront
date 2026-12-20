@@ -9,9 +9,9 @@ export const TONES = [
 export const BELLA_DEFAULTS = {
   enabled: true,
   name: "Bella",
-  greeting: "Hello, I'm Bella. Ask me about shipping, returns or sizing, or tell me what you're looking for.",
+  greeting: "Welcome to BELIORAS. I'm Bella, your personal styling and shopping assistant. How may I assist you today?",
   tone: "balanced",
-  chips: ["Help me find a wig", "Which size should I choose?", "How long does shipping take?", "How do returns work?"],
+  chips: ["Help me choose a dress", "Help me find a wig", "Delivery times", "How do returns work?"],
 };
 
 /**
@@ -63,7 +63,7 @@ export function forgetMemory() {
 
 /** Her greeting, personal once she has said her name. */
 export function greetingFor(bella, memory) {
-  return memory?.name ? `Welcome back, ${memory.name}. What can I help you find today?` : bella.greeting;
+  return memory?.name ? `Welcome back to BELIORAS, ${memory.name}. How may I assist you today?` : bella.greeting;
 }
 
 /* askBella("…"): opens the chat from any page, optionally with a question sent */

@@ -7,7 +7,7 @@
  * { reply, products, chips, handoff, answered }.
  */
 import { FAQ_GROUPS } from "../../../data/faq";
-import { BUSINESS, PAYMENT_METHODS } from "../../../pages/legal/legalDetails";
+import { BUSINESS } from "../../../pages/legal/legalDetails";
 
 /** Lower-case without accents, so "elegance" finds "Élégance". */
 const fold = (text) => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -28,6 +28,9 @@ export function isPersonal(text) {
   return NAMING.test(text) || (SIZE.test(text) && !PRICE_CAP.test(text));
 }
 
+// Few choices at a time, as a stylist would.
+const MAX_CARDS = 2;
+
 const reply = (text, extra = {}) => ({ reply: text, products: [], chips: [], handoff: false, answered: true, ...extra });
 
 /* Things she recognises before searching anything */
@@ -41,6 +44,22 @@ const HUMAN = /\b(person|human|someone|agent|staff|team|whatsapp|call|phone)\b/i
 const TRACKING = /\b(where is my (order|parcel|package)|track(ing)?( my)? (order|parcel|package)|order status)\b/i;
 const ORDER_ISSUE = /\b(refund|damaged|broken|faulty|wrong (item|size|colou?r)|complain|complaint|cancel|charged twice|didn'?t (arrive|receive)|not (arrived|received)|never (arrived|came)|missing)\b/i;
 const IDENTITY = /\b(are you (a )?(bot|robot|human|real|person|ai)|who are you)\b/i;
+// Asked how to pay, not about duty: "what can I pay with?", "do you take PayPal?"
+const PAYMENT = /\b(pay(ing|ment)?|paypal|klarna|card|credit|debit|apple pay|google pay|instal?ments?|bank transfer)\b/i;
+const DUTIES = /\b(customs?|duty|duties|import|tax|taxes|vat)\b/i;
+// Asked for styling help without saying what for.
+const STYLE_ASK = /\b(recommend|suggest|advi[cs]e|outfit|style me|what (should|can|could) i wear|something (nice|elegant|special|to wear))\b/i;
+const STYLE_FILLER = new Set(["recommend", "suggest", "advice", "advise", "outfit", "dress", "dresses", "style", "wear", "nice", "elegant", "special", "should", "could", "beautiful", "pretty", "lovely", "good", "best"].map((w) => w.replace(/(ies)$/, "y").replace(/(es|s)$/, "")));
+const COMPLETE_LOOK = /\b(complete (the|my) look|accessori[sz]e|what (goes|would go) with)\b/i;
+const OTHER_COLOUR = /^(a |another |in a )?(different|other) colou?r\??$/i;
+const OCCASIONS = [
+  { re: /\bwedding\b/i, avoidWhite: true, words: ["wedding", "guest", "formal", "evening"], tip: "For a wedding, choose an elegant, flowing silhouette in a soft or jewel colour, and leave white to the bride. Gold or pearl jewellery, a satin clutch and a sleek updo complete the look beautifully." },
+  { re: /\b(gala|ball|black tie|prom)\b/i, words: ["gala", "prom", "formal", "maxi"], tip: "A gala calls for a full-length gown with presence. Keep jewellery statement but singular, add a metallic clutch, and choose a polished, glamorous hairstyle." },
+  { re: /\b(party|birthday|cocktail|club)\b/i, words: ["cocktail", "party", "birthday", "mini"], tip: "For a party, a cocktail or mini length lets you move with ease. Pair it with strappy heels, sparkling earrings and soft, voluminous hair." },
+  { re: /\b(dinner|date|evening|night out)\b/i, words: ["evening", "cocktail", "midi"], tip: "For an evening out, a refined midi or maxi in a rich colour is effortlessly elegant. Delicate jewellery and a small clutch keep it graceful." },
+];
+const OCCASION_CHIPS = ["A wedding", "A party or birthday", "Dinner or date night", "A gala or formal event"];
+
 const PRICE_CAP = /\b(?:under|below|less than|max(?:imum)?|up to|no more than)\s*€?\s*(\d{2,5})\s*(?:€|eur|euros?)?/i;
 
 const CATEGORY_WORDS = {
@@ -51,9 +70,10 @@ const CATEGORY_WORDS = {
 
 /* The FAQ, as answers she can match */
 
-// The FAQ, plus the policy facts it doesn't spell out (payment, contact).
+const PAYMENT_ANSWER = FAQ_GROUPS.flatMap((g) => g.items).find((i) => /what can i pay with/i.test(i.q))?.a ?? "All available payment methods will be displayed at checkout.";
+
+// The FAQ, plus the policy facts it doesn't spell out (contact).
 const POLICIES = [
-  { q: "payment methods pay paypal klarna card credit debit apple google instalments", a: `You can pay with ${PAYMENT_METHODS.join(", ")}. Prices are in euros and include VAT.` },
   { q: "contact email reach support write", a: `You can write to us at ${BUSINESS.support} or through the contact page (/contact-us). We reply within one working day.` },
 ];
 const FAQ = [...FAQ_GROUPS.flatMap((g) => g.items), ...POLICIES].map((i) => ({ q: i.q, a: i.a, qTerms: new Set(terms(i.q)), aTerms: new Set(terms(i.a)) }));
@@ -87,7 +107,20 @@ function searchProducts(products, words, maxPrice) {
     // In stock first, then the best match.
     .sort((a, b) => b.score - a.score || Number(b.p.stock > 0) - Number(a.p.stock > 0));
   const top = scored[0]?.score ?? 0;
-  return scored.filter(({ score }) => score === top).slice(0, 4).map(({ p }) => p);
+  return scored.filter(({ score }) => score === top).slice(0, MAX_CARDS).map(({ p }) => p);
+}
+
+/** Dresses for an occasion: the best match by occasion tags, in stock, never white for a wedding. */
+function dressesFor(products, occasion) {
+  const dresses = products.filter((p) => p.collectionId === "dresses" && Number(p.stock ?? 0) > 0 && !(occasion.avoidWhite && haystack(p).has("white")));
+  const scored = dresses
+    .map((p) => {
+      const hay = haystack(p);
+      return { p, score: occasion.words.filter((w) => hay.has(stem(w))).length + (hay.has("dress") ? 0.5 : 0) };
+    })
+    .filter(({ score }) => score >= 1)
+    .sort((a, b) => b.score - a.score);
+  return scored.slice(0, MAX_CARDS).map(({ p }) => p);
 }
 
 export function toCard(p) {
@@ -137,7 +170,7 @@ export function ruleReply(question, { products = [], bella, memory = {} }) {
   }
 
   if (IDENTITY.test(text)) {
-    return reply(`I'm ${name}, the Belioras shop assistant. For anything I can't help with, our team is a message away.`);
+    return reply(`I'm ${name}, the BELIORAS personal styling and shopping assistant. For anything I can't help with, our Customer Care team is always happy to help.`);
   }
 
   if (TRACKING.test(text)) {
@@ -147,19 +180,59 @@ export function ruleReply(question, { products = [], bella, memory = {} }) {
   }
 
   if (ORDER_ISSUE.test(text)) {
-    return reply("I'm sorry about that. Our team will sort it out with you personally.", {
+    return reply("I'm so sorry about that. Our Customer Care team will look into it with you personally.", {
       handoff: true,
     });
   }
 
   if (HUMAN.test(text) && terms(text).length <= 4) {
-    return reply("Of course. Our team will be happy to help you personally.", { handoff: true });
+    return reply("Of course. Our Customer Care team will be happy to help you personally.", { handoff: true });
   }
 
   if (THANKS.test(text) && terms(text).length <= 3) return reply(`You're very welcome${you}. Anything else I can help with?`);
   if (BYE.test(text) && terms(text).length <= 3) return reply(`Goodbye${you}, and enjoy Belioras.`);
 
+  if (PAYMENT.test(text) && !DUTIES.test(text)) return reply(PAYMENT_ANSWER);
+
   const words = terms(text);
+
+  // An occasion: styling advice and at most two dresses.
+  const occasion = OCCASIONS.find((o) => o.re.test(text));
+  const aboutHairOrAccessories = [...CATEGORY_WORDS.hair, ...CATEGORY_WORDS.accessories].some((w) => words.includes(stem(fold(w))));
+  if (occasion && !aboutHairOrAccessories) {
+    const found = dressesFor(products, occasion);
+    if (found.length) {
+      return {
+        ...reply(`${occasion.tip} ${found.length === 1 ? "This piece would be" : "These two would be"} a lovely place to start.`, {
+          chips: ["Complete the look", "A different colour", "Which size should I choose?"],
+        }),
+        products: found.map(toCard),
+      };
+    }
+    return reply(occasion.tip, { chips: ["Show me dresses", "Which size should I choose?"] });
+  }
+
+  if (COMPLETE_LOOK.test(text)) {
+    const extras = products.filter((p) => p.collectionId === "accessories" && Number(p.stock ?? 0) > 0).slice(0, MAX_CARDS);
+    return {
+      ...reply("To complete the look, add one statement piece of jewellery in a metal that flatters the dress, a small clutch, and heels in a neutral or matching tone. A polished hairstyle, sleek or softly curled, brings it all together.", {
+        chips: ["Show me wigs", "Which size should I choose?"],
+      }),
+      products: extras.map(toCard),
+    };
+  }
+
+  if (OTHER_COLOUR.test(text.trim())) {
+    return reply("Of course. Which colour would you love to wear?", { chips: ["A black dress", "A red dress", "A gold dress", "A blue dress"] });
+  }
+
+  // Styling help with nothing to go on yet: ask first, like a stylist.
+  if (STYLE_ASK.test(text) && words.every((w) => STYLE_FILLER.has(w))) {
+    return reply(`I'd love to help you find the perfect look${you}. What is the occasion, and do you have a colour or style in mind?`, {
+      chips: OCCASION_CHIPS,
+    });
+  }
+
   const cap = text.match(PRICE_CAP);
   const maxPrice = cap ? Number(cap[1]) : null;
 
@@ -173,15 +246,15 @@ export function ruleReply(question, { products = [], bella, memory = {} }) {
   if (found.length) {
     const inStock = found.filter((p) => Number(p.stock ?? 0) > 0);
     const lead = inStock.length
-      ? `Here ${found.length === 1 ? "is a piece" : "are a few pieces"} you might love${maxPrice ? ` under €${maxPrice}` : ""}.`
-      : "These match, but they're sold out at the moment. Our team can tell you when they're back.";
+      ? `Here ${found.length === 1 ? "is a piece" : "are two pieces"} you might love${maxPrice ? ` under €${maxPrice}` : ""}.`
+      : "These match, but they're sold out at the moment. Our Customer Care team can tell you when they're back.";
     return { ...reply(lead, { chips: ["Which size should I choose?", "How long does shipping take?"] }), products: found.map(toCard), handoff: !inStock.length };
   }
 
   if (faq) return reply(faq.a);
 
   // She couldn't place it: honest, and the team takes over.
-  return reply("I'm not sure about that one. Our team can help you personally, or try asking me about a style, a colour or our shipping and returns.", {
+  return reply("I'm not sure about that one. Our Customer Care team can help you personally, or ask me about an occasion, a style or our delivery and returns.", {
     handoff: true,
     answered: false,
     chips: ["Help me find a wig", "Show me dresses", "How do returns work?"],

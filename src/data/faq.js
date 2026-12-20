@@ -8,7 +8,7 @@ export const FAQ_GROUPS = [
     items: [
       {
         q: "How long will my order take?",
-        a: "We prepare every order within one to four business days. From there it is about 5–14 business days within Germany and the EU, and 7–21 days to our international destinations. Pre-orders take 15–28 business days. Every order is sent tracked.",
+        a: "Your order is carefully prepared within 1–4 business days. Estimated delivery times are 5–14 days to Germany and the European Union, and 7–21 days to international destinations. Delivery times may vary depending on your destination. Pre-order pieces take 15–28 business days.",
       },
       {
         q: "When is shipping free?",
@@ -16,7 +16,7 @@ export const FAQ_GROUPS = [
       },
       {
         q: "Will I pay customs or duty?",
-        a: "Not within the EU: the price you see includes VAT and nothing further is due. Outside the EU, including the UK and Switzerland, your country may charge import duty or tax on arrival. Those charges are the customer's to pay and are collected by the carrier.",
+        a: "For orders delivered within the European Union, applicable VAT is included in the displayed price. For international orders outside the EU, including the United Kingdom and Switzerland, additional customs duties or import taxes may apply. These charges are determined by local customs authorities and are the responsibility of the recipient.",
       },
       {
         q: "Can I track my order?",
@@ -67,7 +67,7 @@ export const FAQ_GROUPS = [
     items: [
       {
         q: "What can I pay with?",
-        a: "Visa, Mastercard, American Express, PayPal, Apple Pay and Klarna. The marks in the footer show what we accept.",
+        a: "For your convenience, BELIORAS offers secure payment options. All available payment methods will be displayed at checkout.",
       },
       {
         q: "Is paying here safe?",

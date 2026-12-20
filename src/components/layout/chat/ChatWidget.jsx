@@ -173,10 +173,7 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-gold-500/40 text-gold-400">
           <BellaMark className="size-5" />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-lg leading-tight tracking-wide">{bella.name}</p>
-          <p className="text-[11px] text-ivory-50/60">Your Belioras stylist</p>
-        </div>
+        <p className="min-w-0 flex-1 truncate font-display text-lg leading-tight tracking-wide">{bella.name}</p>
         {waHref && (
           <a
             href={waHref}
@@ -259,7 +256,11 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
           </button>
         </form>
         <p className="mt-2 px-1 text-[11px] leading-relaxed text-espresso-soft">
-          Answers come from our live collection. Orders are handled by our team.
+          For personalised assistance, our{" "}
+          <Link to="/contact-us" onClick={closeOnPhone} className="underline underline-offset-2 hover:text-espresso">
+            Customer Care team
+          </Link>{" "}
+          is always happy to help.
           {(memory.name || memory.size) && (
             <>
               {" "}
@@ -279,8 +280,8 @@ function Bubble({ role, children }) {
   return (
     <p
       className={cn(
-        "max-w-[85%] whitespace-pre-line px-4 py-2.5 text-[14px] leading-relaxed",
-        mine ? "ml-auto bg-espresso text-ivory-50" : "bg-white text-espresso shadow-sm",
+        "max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed",
+        mine ? "ml-auto rounded-br-md bg-espresso text-ivory-50" : "rounded-bl-md bg-[#efeeec] text-espresso",
       )}
     >
       {children}
