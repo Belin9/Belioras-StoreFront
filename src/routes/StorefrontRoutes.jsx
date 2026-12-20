@@ -9,25 +9,26 @@ import HomePage from "../pages/1.home/home";
 import ShopPage from "../pages/3.shop/shop";
 import CatalogPage from "../pages/3.shop/CatalogPage";
 import ProductPage from "../pages/product/product";
-import CheckoutPage from "../pages/checkout/CheckoutPage";
-import CheckoutConfirmation from "../pages/checkout/Confirmation";
-import PaymentReturn from "../pages/checkout/PaymentReturn";
-import FAQPage from "../pages/FAQ/faq";
-import AboutUsPage from "../pages/customer-support/about-us";
-import ContactUsPage from "../pages/customer-support/contact-us";
-import OrderTrackingPage from "../pages/customer-support/order-tracking";
-import HairLengthGuidePage from "../pages/customer-support/hair-length-guide";
-import ShoeSizeGuidePage from "../pages/customer-support/shoe-size-guide";
-import SizeGuidePage from "../pages/customer-support/size-guide";
-import PrivacyPolicyPage from "../pages/legal/privacy-policy";
-import TermsOfServicePage from "../pages/legal/terms-of-service";
-import CookiePolicyPage from "../pages/legal/cookie-policy";
-import ImpressumPage from "../pages/legal/impressum";
-import ShippingPolicyPage from "../pages/legal/shipping-policy";
-import ReturnAndRefundPolicyPage from "../pages/legal/return-and-refund-policy";
-import NewsletterConfirmPage from "../pages/newsletter/confirm";
-import NewsletterUnsubscribePage from "../pages/newsletter/unsubscribe";
+
 import {
+  CheckoutPage,
+  CheckoutConfirmation,
+  PaymentReturn,
+  FAQPage,
+  AboutUsPage,
+  ContactUsPage,
+  OrderTrackingPage,
+  HairLengthGuidePage,
+  ShoeSizeGuidePage,
+  SizeGuidePage,
+  PrivacyPolicyPage,
+  TermsOfServicePage,
+  CookiePolicyPage,
+  ImpressumPage,
+  ShippingPolicyPage,
+  ReturnAndRefundPolicyPage,
+  NewsletterConfirmPage,
+  NewsletterUnsubscribePage,
   AccountLayout,
   AccountProfile,
   AccountOrders,
@@ -36,7 +37,7 @@ import {
   AccountWardrobe,
   AccountAddresses,
   AccountSettings,
-} from "../customerDashboard/AccountPages";
+} from "./StorefrontPages";
 
 export default function storefrontRoutes() {
   return (

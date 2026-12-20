@@ -1,4 +1,5 @@
 /* Storefront Shell */
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 import Navbar from "@/components/layout/navbar";
@@ -13,7 +14,11 @@ export default function StorefrontLayout() {
     <div className="flex min-h-dvh flex-col bg-ivory-50 text-espresso">
       <Navbar />
       <main className="flex-1">
-        <Outlet />
+        {/* Less-visited pages load on first visit (StorefrontRoutes); the
+            space stays open meanwhile so the footer doesn't jump up. */}
+        <Suspense fallback={<div className="min-h-[70dvh]" aria-busy="true" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <FloatingActions />

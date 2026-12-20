@@ -1,4 +1,5 @@
 /* Customer Dashboard: AccountLayout */
+import { Suspense } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { LogOut } from "lucide-react";
 
@@ -76,7 +77,9 @@ export default function AccountLayout() {
           {/* Keyed on the path so each page mounts fresh, rather than carrying
               the previous page's form state into the next one. */}
           <main key={pathname} className="min-w-0">
-            <Outlet />
+            <Suspense fallback={<div className="min-h-[40dvh]" aria-busy="true" />}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>
