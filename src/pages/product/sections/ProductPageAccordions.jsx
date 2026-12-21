@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Droplets, Info, Layers, Ruler } from "lucide-react";
 
 import CareIcon from "../../../components/storefront/CareIcon";
+import PaymentMarks from "../../../components/layout/footer/FooterPaymentMarks";
 import RichText from "../../../components/shared/RichText";
 import SizeChart from "../../../components/storefront/sizeChart/SizeChart";
 import { sizeChartKindFor, sizeChartLabelFor } from "../../../components/storefront/sizeChart/sizeChartKind";
@@ -104,6 +105,14 @@ export default function ProductPageAccordions({ product }) {
           )}
         </Accordion>
       ))}
+
+      {/* As on the old site: the card marks under the rows. */}
+      <div className="py-8 text-center">
+        <p className="mb-4 text-[12px] font-medium uppercase tracking-[0.18em] text-espresso-soft">
+          {t("pdp.safeCheckout", "Guaranteed safe checkout")}
+        </p>
+        <PaymentMarks set="checkout" />
+      </div>
     </div>
   );
 }

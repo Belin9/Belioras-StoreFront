@@ -172,15 +172,57 @@ function Klarna() {
   );
 }
 
-const MARKS = [Visa, Mastercard, Amex, PayPal, ApplePay, GooglePay, Klarna];
+function Maestro() {
+  return (
+    <Chip label="Maestro">
+      <circle cx="20" cy="15" r="8.5" fill="#EB001B" />
+      <circle cx="28" cy="15" r="8.5" fill="#00A2E5" />
+      <path d="M24 8.7a8.5 8.5 0 0 1 0 12.6 8.5 8.5 0 0 1 0-12.6Z" fill="#7375CF" />
+    </Chip>
+  );
+}
 
-export default function FooterPaymentMarks({ className = "" }) {
+function Discover() {
+  return (
+    <Chip label="Discover">
+      <path d="M22 30 L48 18 V30 Z" fill="#F48120" />
+      <text x="24" y="12.5" textAnchor="middle" dominantBaseline="central" fill="#231F20" fontSize="7.2" fontWeight="700" fontFamily="var(--font-sans)" letterSpacing="-0.1">
+        DISC
+        <tspan fill="#F48120">●</tspan>
+        VER
+      </text>
+    </Chip>
+  );
+}
+
+function Jcb() {
+  return (
+    <Chip label="JCB">
+      <rect x="9" y="6" width="9" height="18" rx="2.5" fill="#0E4C96" />
+      <rect x="19.5" y="6" width="9" height="18" rx="2.5" fill="#E4002B" />
+      <rect x="30" y="6" width="9" height="18" rx="2.5" fill="#00A651" />
+      <text x="13.5" y="15.5" textAnchor="middle" dominantBaseline="central" fill="#FFF" fontSize="8" fontWeight="700" fontFamily="var(--font-sans)">J</text>
+      <text x="24" y="15.5" textAnchor="middle" dominantBaseline="central" fill="#FFF" fontSize="8" fontWeight="700" fontFamily="var(--font-sans)">C</text>
+      <text x="34.5" y="15.5" textAnchor="middle" dominantBaseline="central" fill="#FFF" fontSize="8" fontWeight="700" fontFamily="var(--font-sans)">B</text>
+    </Chip>
+  );
+}
+
+// `footer` for the footer; `checkout` is the old site's "Guaranteed safe
+// checkout" row on product pages, in its order.
+const SETS = {
+  footer: [Visa, Mastercard, Amex, PayPal, ApplePay, GooglePay, Klarna],
+  checkout: [Klarna, PayPal, Visa, Mastercard, Maestro, Amex, Discover, Jcb],
+};
+
+export default function FooterPaymentMarks({ className = "", set = "footer" }) {
+  const marks = SETS[set] ?? SETS.footer;
   return (
     <ul
       className={`flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 ${className}`}
       aria-label="Accepted payment methods"
     >
-      {MARKS.map((Mark) => (
+      {marks.map((Mark) => (
         <Mark key={Mark.name} />
       ))}
     </ul>
