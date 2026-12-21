@@ -28,5 +28,5 @@ export const SHIPPING_ZONES = [
   { zone: "Germany", cost: "Free", free: "Always", time: "5–14 business days" },
   { zone: "European Union", cost: "From €9.99", free: "Over €250", time: "5–14 business days" },
   { zone: "International", cost: "From €14.99", free: "—", time: "7–21 business days" },
-  { zone: "Pre-order pieces", cost: "Standard rate", free: "As above", time: "15–28 business days" },
+  { zone: "Pre-order pieces", cost: "Standard rate", free: "As above", time: "14–28 business days" },
 ];

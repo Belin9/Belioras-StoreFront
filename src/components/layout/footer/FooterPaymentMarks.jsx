@@ -1,10 +1,7 @@
 /* Payment Marks */
 
-// The brands' own artwork, kept because a shopper scans for the logo they
-// recognise and a wordmark does not carry the same reassurance. What changed
-// is the frame around it: square corners and a hairline instead of a rounded,
-// shadowed card, and the marks rest in greyscale, taking their colour on
-// hover, so six saturated chips don't break the footer's palette.
+// The brands' own artwork in their own colours, because a shopper scans for
+// the logo they recognise. Each sits on a small rounded card with a hairline.
 function Chip({ label, bg = "#FFFFFF", children }) {
   return (
     <li>
@@ -12,10 +9,10 @@ function Chip({ label, bg = "#FFFFFF", children }) {
         role="img"
         aria-label={label}
         viewBox="0 0 48 30"
-        className="h-7 w-auto shadow-[0_0_0_1px_rgba(18,7,0,0.10)] grayscale opacity-70 transition duration-300 hover:grayscale-0 hover:opacity-100 sm:h-8"
+        className="h-7 w-auto overflow-hidden rounded-[4px] shadow-[0_0_0_1px_rgba(18,7,0,0.12)] sm:h-8"
       >
         <title>{label}</title>
-        <rect width="48" height="30" fill={bg} />
+        <rect width="48" height="30" rx="4" fill={bg} />
         {children}
       </svg>
     </li>
@@ -143,6 +140,19 @@ function ApplePay() {
   );
 }
 
+function GooglePay() {
+  return (
+    <Chip label="Google Pay">
+      <text x="9" y="16.5" dominantBaseline="central" fontSize="11" fontWeight="700" fontFamily="var(--font-sans)">
+        <tspan fill="#4285F4">G</tspan>
+      </text>
+      <text x="19" y="16.5" dominantBaseline="central" fill="#5F6368" fontSize="10.5" fontWeight="500" fontFamily="var(--font-sans)">
+        Pay
+      </text>
+    </Chip>
+  );
+}
+
 function Klarna() {
   return (
     <Chip label="Klarna" bg="#FFB3C7">
@@ -162,7 +172,7 @@ function Klarna() {
   );
 }
 
-const MARKS = [Visa, Mastercard, Amex, PayPal, ApplePay, Klarna];
+const MARKS = [Visa, Mastercard, Amex, PayPal, ApplePay, GooglePay, Klarna];
 
 export default function FooterPaymentMarks({ className = "" }) {
   return (

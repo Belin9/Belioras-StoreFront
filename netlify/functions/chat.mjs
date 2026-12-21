@@ -94,7 +94,7 @@ const STORE_FACTS = [
   `Customer Care email: ${BUSINESS.support}. Contact page: /contact-us. Order tracking: /order-tracking.`,
   "Payment (use this wording): For your convenience, BELIORAS offers secure payment options. All available payment methods will be displayed at checkout. Never list or name payment methods or providers.",
   "Prices are in euros; other currencies on the site are for display only.",
-  "Order processing and delivery (use this wording): Your order is carefully prepared within 1–4 business days. Estimated delivery times: Germany & European Union 5–14 days; international destinations 7–21 days. Delivery times may vary depending on your destination. Pre-order pieces take 15–28 business days.",
+  "Order processing and delivery (use this wording): Your order is carefully prepared within 1–4 business days. Estimated delivery times: Germany & European Union 5–14 days; international destinations 7–21 days. Delivery times may vary depending on your destination. Pre-order pieces take 14–28 business days.",
   "Shipping costs:",
   ...SHIPPING_ZONES.filter((z) => !/pre-order/i.test(z.zone)).map((z) => `- ${z.zone}: cost ${z.cost}, free ${z.free}.`),
   "Customer duties & taxes (use this wording): For orders delivered within the European Union, applicable VAT is included in the displayed price. For international orders outside the EU, including the United Kingdom and Switzerland, additional customs duties or import taxes may apply. These charges are determined by local customs authorities and are the responsibility of the recipient.",

@@ -8,7 +8,7 @@ export const FAQ_GROUPS = [
     items: [
       {
         q: "How long will my order take?",
-        a: "Your order is carefully prepared within 1–4 business days. Estimated delivery times are 5–14 days to Germany and the European Union, and 7–21 days to international destinations. Delivery times may vary depending on your destination. Pre-order pieces take 15–28 business days.",
+        a: "Your order is carefully prepared within 1–4 business days. Estimated delivery times are 5–14 days to Germany and the European Union, and 7–21 days to international destinations. Delivery times may vary depending on your destination. Pre-order pieces take 14–28 business days.",
       },
       {
         q: "When is shipping free?",
