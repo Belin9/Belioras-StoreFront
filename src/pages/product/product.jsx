@@ -91,7 +91,7 @@ export default function ProductPage() {
       <Seo {...seo} />
       <ProductPageHeader product={product} />
 
-      <div className="grid gap-12 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
       {/* Gallery thumbnail strip keyed by colour */}
         <ProductPageGallery
           key={`${product.id}:${color}`}
