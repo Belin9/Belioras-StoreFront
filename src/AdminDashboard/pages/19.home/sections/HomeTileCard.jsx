@@ -7,6 +7,8 @@ import { ACCEPT, uploadImage } from "@/AdminDashboard/lib/imageUpload";
 import { useToast } from "@/context/ToastContext";
 import { cn } from "@/utils/cn";
 import { isShopPhoto, leadPhotoFor } from "@/utils/homeTilePhotos";
+import PickerField from "@/AdminDashboard/components/PickerField";
+import { menuPageOptions } from "@/AdminDashboard/pages/7.mega-menu/sections/megaMenuTree";
 import HomeTilePhotoPicker from "./HomeTilePhotoPicker";
 
 const ACTION = "inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40";
@@ -19,6 +21,7 @@ export default function HomeTileCard({ tile, index, total, pages, products, edit
   const [picking, setPicking] = useState(0); // a changing key remounts the picker fresh
   const page = pages.find((p) => p.url === tile.url);
   const linked = Boolean(page);
+  const pageOptions = menuPageOptions(pages);
   // Same rule as the shop (getHomeTiles): a stock photo gives way to a piece's.
   const stockPhoto = Boolean(tile.image && products?.length && !isShopPhoto(tile.image, products));
   const shopShows = stockPhoto && Boolean(leadPhotoFor(page?.target, products, tile.name));
@@ -71,8 +74,8 @@ export default function HomeTileCard({ tile, index, total, pages, products, edit
         />
         {editable && (
           <div className="mt-2 flex flex-col gap-1.5">
-            <button type="button" className={cn(ACTION, "text-gold-700 hover:text-espresso")} disabled={uploading} onClick={() => setPicking((n) => n + 1)}>
-              <Images className="size-3.5" aria-hidden="true" />
+            <button type="button" className={cn(ACTION, "items-start text-left text-gold-700 hover:text-espresso")} disabled={uploading} onClick={() => setPicking((n) => n + 1)}>
+              <Images className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               Choose from your products
             </button>
             <button type="button" className={cn(ACTION, "text-espresso-soft hover:text-espresso")} disabled={uploading} onClick={() => inputRef.current?.click()}>
@@ -120,16 +123,16 @@ export default function HomeTileCard({ tile, index, total, pages, products, edit
           error={tile.url && !linked ? "That page is no longer in the mega menu, so the shop is leaving this tile out. Choose another." : undefined}
           helper="Any menu item, or a link in one of its columns."
         >
-          <select className="input" value={linked ? tile.url : ""} disabled={!editable} onChange={(e) => onChange({ url: e.target.value })}>
-            <option value="" disabled>
-              Choose a page
-            </option>
-            {pages.map((p) => (
-              <option key={`${p.id}-${p.url}`} value={p.url}>
-                {p.context === "Menu item" ? p.name : `${p.context} › ${p.name}`}
-              </option>
-            ))}
-          </select>
+          <PickerField
+            value={linked ? tile.url : ""}
+            options={pageOptions}
+            disabled={!editable}
+            onChange={(url) => onChange({ url })}
+            title={`Where ${tile.name || "this tile"} opens`}
+            placeholder="Choose a page"
+            searchPlaceholder="Search the menu, e.g. dresses or wigs"
+            emptyText="The mega menu has no pages yet. Add some under Mega Menu first."
+          />
         </Field>
 
         {editable && (
