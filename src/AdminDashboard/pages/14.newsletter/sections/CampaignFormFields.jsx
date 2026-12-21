@@ -1,5 +1,6 @@
 /* Admin Dashboard Page: Newsletter - CampaignFormFields */
 import Field from "@/components/ui/Field";
+import PickerField from "@/AdminDashboard/components/PickerField";
 import CampaignProductsField from "./CampaignProductsField";
 
 export default function CampaignFormFields({ form, onChange, products, pages, sendAt, onSendAtChange }) {
@@ -35,13 +36,14 @@ export default function CampaignFormFields({ form, onChange, products, pages, se
           <input value={form.cta.label} onChange={setCta("label")} />
         </Field>
         <Field label="Button goes to">
-          <select value={form.cta.url} onChange={setCta("url")}>
-            {pages.map((page) => (
-              <option key={page.url} value={page.url}>
-                {page.label}
-              </option>
-            ))}
-          </select>
+          <PickerField
+            value={form.cta.url}
+            options={ctaOptions(pages, form.cta.url)}
+            onChange={(url) => onChange((f) => ({ ...f, cta: { ...f.cta, url } }))}
+            title="Where the button goes"
+            placeholder="Choose a page"
+            searchPlaceholder="Search the menu, e.g. dresses or wigs"
+          />
         </Field>
       </div>
 
@@ -50,4 +52,18 @@ export default function CampaignFormFields({ form, onChange, products, pages, se
       </Field>
     </div>
   );
+}
+
+/** The menu's pages as picker options, grouped by menu item, keeping a link that is no longer in the menu. */
+function ctaOptions(pages, current) {
+  const options = pages.map((page) => {
+    const parts = page.label.split(" › ");
+    return parts.length > 1
+      ? { value: page.url, label: parts.slice(1).join(" › "), group: parts[0], hint: page.url }
+      : { value: page.url, label: page.label, group: "Main menu", hint: page.url };
+  });
+  if (current && !options.some((o) => o.value === current)) {
+    options.unshift({ value: current, label: current, group: "Current link", hint: "No longer in the menu" });
+  }
+  return options;
 }
