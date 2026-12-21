@@ -149,7 +149,7 @@ export default function ProductForm() {
         </p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-4">
           <ProductFormEssentials register={form.register} errors={form.formState.errors} />
           <ProductFormPhotos photos={photos} onChange={setPhotos} colors={colors ?? []} colorIds={colorIds} onColorIdsChange={setColorIds} videos={videos} onVideosChange={setVideos} onImageProgress={(p) => draft.updateDraft("new-product", { progress: p })} />
