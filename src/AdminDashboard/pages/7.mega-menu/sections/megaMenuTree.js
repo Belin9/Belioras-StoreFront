@@ -102,3 +102,24 @@ export function menuPages(tree) {
     ),
   ]);
 }
+
+/** "DRESSES" reads as "Dresses" in a list; labels already in mixed case are kept. */
+export function readableLabel(label = "") {
+  return label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label;
+}
+
+/**
+ * menuPages() as options for a PickerField: the top-level items first under
+ * "Main menu", then each column's links under "Item › Column".
+ */
+export function menuPageOptions(pages) {
+  return pages.map((p) => {
+    const top = p.context === "Menu item";
+    return {
+      value: p.url,
+      label: readableLabel(p.name),
+      group: top ? "Main menu" : p.context.split(" › ").map(readableLabel).join(" › "),
+      hint: p.url,
+    };
+  });
+}
