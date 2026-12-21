@@ -59,7 +59,7 @@ function QuickViewBody({ product, onClose }) {
   const lowStock = buy.available > 0 && buy.available <= LOW_STOCK && (!buy.needsSize || buy.size);
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 md:gap-10">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-10">
       <ProductPageGallery key={color} imageClassName="aspect-square md:aspect-[3/4]" images={images} video={videoForColor(product, color)} name={color ? `${product.name} in ${color}` : product.name} />
 
       <div className="min-w-0 md:pr-6">
