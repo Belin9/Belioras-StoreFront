@@ -35,7 +35,12 @@ export const EMAIL_TYPES = {
   "newsletter-confirm": { label: "Confirm your subscription", audience: "Subscriber", when: "Someone signs up to the Letter (double opt-in)." },
   "newsletter-welcome": { label: "Newsletter welcome", audience: "Subscriber", when: "A subscription is confirmed. Carries the welcome code." },
   campaign: { label: "Newsletter campaign", audience: "Subscribers", when: "A campaign is sent." },
-  "contact-received": { label: "Contact message", audience: "Client care", when: "A shopper writes through the contact form." },
+  "contact-received": { label: "Contact message (before Customer Care)", audience: "Client care", when: "Older contact-form messages. New ones arrive as Customer Care requests." },
+  "support-new": { label: "New customer request", audience: "Client care", when: "A customer asks for a person, from Bella or the contact page. Links to the request." },
+  "support-ack": { label: "Request received", audience: "Customer", when: "Sent with every new request: Customer Care will reply within one working day." },
+  "support-reply": { label: "Customer Care reply", audience: "Customer", when: "Someone on the team replies from Dashboard › Customer Care." },
+  "support-escalation": { label: "Escalated request", audience: "Management", when: "A request is escalated. Carries the whole request, replies and notes." },
+  "support-reminder": { label: "Waiting requests", audience: "Client care", when: "Daily from 9:00, when requests have been pending for more than a day." },
 };
 
 /**
