@@ -33,7 +33,7 @@ export const EMPTY_VALUES = {
   onSale: false,
   originalPrice: "",
   costPrice: "",
-  isNew: true,
+  isNew: false,
   featured: false,
   bestseller: false,
   limited: false,
