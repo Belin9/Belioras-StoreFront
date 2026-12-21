@@ -880,3 +880,24 @@
     flex: 1 1 calc(100% - 40px);
   }
 }
+
+/*
+  Dashboard dropdowns. The browser's own arrow sat hard against the right
+  edge, so every select in the dashboard draws one arrow of ours instead, 14px
+  in from the edge, with the text kept clear of it. Left outside the layers on
+  purpose: it has to win over padding utilities such as px-2 on small selects.
+  Selects that draw their own icon carry `appearance-none` and are left alone.
+*/
+.dash-root select:not(.appearance-none):not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23605954' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+  padding-right: 40px;
+}
+
+.dash-root select:not(.appearance-none):not([multiple]):disabled {
+  opacity: 0.6;
+}

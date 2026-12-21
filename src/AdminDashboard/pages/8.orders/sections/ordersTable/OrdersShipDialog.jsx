@@ -31,7 +31,7 @@ export default function OrdersShipDialog({ ask, onConfirm, onClose }) {
   return (
     <Modal open={Boolean(ask)} onClose={onClose} title={ask ? `Mark ${ask.order.id} shipped` : "Mark shipped"} width="max-w-sm">
       <form onSubmit={submit} className="space-y-5">
-        <Field label="Tracking number" helper="Optional — add it now, or leave blank and mark shipped anyway.">
+        <Field label="Tracking number" helper="Optional. Add it now, or leave it blank and mark shipped anyway.">
           <input value={trackingRef} onChange={(e) => setTrackingRef(e.target.value)} placeholder="e.g. RR123456789PT" autoFocus />
         </Field>
 

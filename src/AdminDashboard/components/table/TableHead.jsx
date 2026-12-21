@@ -40,7 +40,7 @@ export default function TableHead({ table, enableSelection, sticky = false }) {
                 key={header.id}
                 scope="col"
                 className={cn(
-                  "whitespace-nowrap px-6 py-3 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-espresso-soft",
+                  "whitespace-nowrap px-4 py-3 text-left xl:px-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-espresso-soft",
                   header.column.columnDef.meta?.align === "right" && "text-right",
                 )}
               >

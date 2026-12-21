@@ -34,7 +34,7 @@ export function ResetPasswordDialog({ member, onClose, onReset }) {
       await navigator.clipboard.writeText(done.temporaryPassword);
       setCopied(true);
     } catch {
-      setError("Could not copy — select the password and copy it by hand.");
+      setError("Could not copy. Select the password and copy it by hand.");
     }
   };
 
@@ -68,7 +68,7 @@ export function ResetPasswordDialog({ member, onClose, onReset }) {
 
           <p className="flex items-start gap-2.5 border-l-2 border-gold-500 bg-gold-500/5 py-2 pl-3 text-[12px] leading-relaxed text-espresso-soft">
             <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-gold-700" aria-hidden="true" />
-            <span>Send it to them directly, not in a group message. Only its hash is stored, so it can&rsquo;t be shown again — reset again if it is lost.</span>
+            <span>Send it to them directly, not in a group message. Only its hash is stored, so it can&rsquo;t be shown again. Reset it again if it is lost.</span>
           </p>
 
           {error && <p role="alert" className="text-[13px] text-error">{error}</p>}

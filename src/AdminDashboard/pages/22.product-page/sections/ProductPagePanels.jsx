@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Bold, ChevronDown, Info, List, Plus, RotateCcw, Star, Trash2 } from "lucide-react";
 
+import IconChoice from "@/AdminDashboard/components/IconChoice";
 import Panel from "@/AdminDashboard/components/Panel";
 import Switch from "@/AdminDashboard/components/Switch";
 import RichText from "@/components/shared/RichText";
@@ -51,7 +52,7 @@ export function TrustRowPanel({ register, watch, setValue, fields, append, remov
       }
     >
       {!on && <p className="text-[12px] text-espresso-soft">Hidden on every product page. The lines are kept for when you turn them back on.</p>}
-      <div className={cn("grid gap-5 transition-opacity xl:grid-cols-[minmax(0,1fr)_17rem]", !on && "opacity-50")}>
+      <div className={cn("grid gap-5 transition-opacity 2xl:grid-cols-[minmax(0,1fr)_16rem]", !on && "opacity-50")}>
         {fields.length === 0 ? (
           <p className="text-[13px] text-espresso-soft">No lines. Use Add a line to create one.</p>
         ) : (
@@ -59,29 +60,20 @@ export function TrustRowPanel({ register, watch, setValue, fields, append, remov
             {fields.map((f, i) => {
               const current = lines[i]?.icon ?? "star";
               return (
-                <li key={f.id} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-                  <div role="radiogroup" aria-label={`Icon for line ${i + 1}`} className="flex shrink-0 border border-umber-100 bg-white">
-                    {Object.entries(TRUST_ICONS).map(([id, Icon]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        role="radio"
-                        aria-checked={current === id}
-                        title={TRUST_ICON_LABELS[id]}
-                        aria-label={TRUST_ICON_LABELS[id]}
-                        onClick={() => setValue(`productTrust.${i}.icon`, id, { shouldDirty: true })}
-                        className={cn("flex size-10 items-center justify-center transition-colors", current === id ? "bg-espresso text-ivory-50" : "text-espresso-soft hover:text-espresso")}
-                      >
-                        <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                      </button>
-                    ))}
-                  </div>
+                <li key={f.id} className="flex items-center gap-2">
+                  <IconChoice
+                    value={current}
+                    icons={TRUST_ICONS}
+                    labels={TRUST_ICON_LABELS}
+                    label={`Icon for line ${i + 1}`}
+                    onChange={(id) => setValue(`productTrust.${i}.icon`, id, { shouldDirty: true })}
+                  />
                   <input
                     {...register(`productTrust.${i}.text`)}
                     aria-label={`Line ${i + 1}`}
                     maxLength={60}
                     placeholder="e.g. Free shipping within Germany"
-                    className="input h-10 min-w-0 flex-1 basis-40"
+                    className="input h-10 min-w-0 flex-1"
                   />
                   <div className="flex gap-1">
                     <RowButton label="Move up" icon={ArrowUp} disabled={i === 0} onClick={() => move(i, i - 1)} />
@@ -210,10 +202,19 @@ export function RowsPanel({ register, watch, setValue, fields, append, remove, m
                 {isOpen && (
                   <div className="space-y-4 border-t border-umber-50 bg-ivory-50 px-4 py-4">
                     <div className="flex flex-wrap items-end gap-3">
-                      <label className="min-w-0 flex-1 basis-56">
-                        <span className={LABEL}>Title</span>
-                        <input {...register(`productRows.${i}.title`)} maxLength={40} placeholder="e.g. Payment" className="input h-10 w-full" />
-                      </label>
+                      <div className="flex min-w-0 flex-1 basis-56 flex-col">
+                        <span className={LABEL}>Icon and title</span>
+                        <div className="flex gap-2">
+                          <IconChoice
+                            value={row.icon}
+                            icons={ROW_ICONS}
+                            labels={ROW_ICON_LABELS}
+                            label="Row icon"
+                            onChange={(id) => setValue(`productRows.${i}.icon`, id, { shouldDirty: true })}
+                          />
+                          <input {...register(`productRows.${i}.title`)} aria-label="Title" maxLength={40} placeholder="e.g. Payment" className="input h-10 min-w-0 flex-1" />
+                        </div>
+                      </div>
                       <div className="flex gap-1">
                         <RowButton label="Move up" icon={ArrowUp} disabled={i === 0} onClick={() => { move(i, i - 1); setOpen(i - 1); }} />
                         <RowButton label="Move down" icon={ArrowDown} disabled={i === fields.length - 1} onClick={() => { move(i, i + 1); setOpen(i + 1); }} />
@@ -221,25 +222,6 @@ export function RowsPanel({ register, watch, setValue, fields, append, remove, m
                       </div>
                     </div>
                     {KIND_NOTES[row.kind] && <p className="text-[12px] text-espresso-soft">{KIND_NOTES[row.kind]}</p>}
-                    <div>
-                      <span className={LABEL}>Icon</span>
-                      <div role="radiogroup" aria-label="Icon" className="flex flex-wrap border border-umber-100 bg-white">
-                        {Object.entries(ROW_ICONS).map(([id, RowIcon]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            role="radio"
-                            aria-checked={row.icon === id}
-                            title={ROW_ICON_LABELS[id]}
-                            aria-label={ROW_ICON_LABELS[id]}
-                            onClick={() => setValue(`productRows.${i}.icon`, id, { shouldDirty: true })}
-                            className={cn("flex size-10 items-center justify-center transition-colors", row.icon === id ? "bg-espresso text-ivory-50" : "text-espresso-soft hover:text-espresso")}
-                          >
-                            <RowIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
                     <PolicyEditor name={`productRows.${i}.text`} text={row.text ?? ""} register={register} setValue={setValue} flush />
                   </div>
                 )}

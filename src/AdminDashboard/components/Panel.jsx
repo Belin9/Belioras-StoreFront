@@ -14,7 +14,7 @@ const AsideContext = createContext(false);
 export function PanelRows({ children, className }) {
   return (
     <AsideContext.Provider value>
-      <div className={cn("divide-y divide-umber-50", className)}>{children}</div>
+      <div className={cn("max-w-[76rem] divide-y divide-umber-50", className)}>{children}</div>
     </AsideContext.Provider>
   );
 }
@@ -25,13 +25,13 @@ export default function Panel({ id, title, hint, action, className, children }) 
 
   if (aside) {
     return (
-      <section id={id} className={cn("grid gap-5 py-8 first:pt-0 last:pb-0 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12", className)}>
+      <section id={id} className={cn("grid gap-5 py-8 first:pt-0 last:pb-0 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14", className)}>
         <div className="lg:sticky lg:top-4 lg:self-start">
           <h2 className="font-display text-xl tracking-wide text-espresso">{title}</h2>
           {hint && <p className="mt-2 max-w-[38ch] text-[13px] leading-relaxed text-espresso-soft">{hint}</p>}
           {action && <div className="mt-4">{action}</div>}
         </div>
-        {children && <div className="min-w-0 space-y-5 border border-umber-50 bg-white p-5 sm:p-6">{children}</div>}
+        {children && <div className="min-w-0 space-y-6 border border-umber-50 bg-white p-5 sm:p-7">{children}</div>}
       </section>
     );
   }

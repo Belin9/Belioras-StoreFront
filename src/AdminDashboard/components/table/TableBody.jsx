@@ -11,7 +11,7 @@ export default function TableBody({ table, columns, loading, skeletonRows, enabl
           <tr key={i} className="border-b border-umber-50/60" aria-hidden="true">
             {enableSelection && <td className="px-4 py-4" />}
             {columns.map((column, c) => (
-              <td key={column.id ?? column.accessorKey ?? c} className="px-6 py-4">
+              <td key={column.id ?? column.accessorKey ?? c} className="px-4 py-4 xl:px-6">
                 <div className="skeleton h-3 w-24" />
               </td>
             ))}
@@ -54,7 +54,7 @@ export default function TableBody({ table, columns, loading, skeletonRows, enabl
               data-primary={i === 0 ? "" : undefined}
               data-label={i > 0 && typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : undefined}
               className={cn(
-                "px-6 py-4 text-[13px] text-espresso",
+                "px-4 py-4 text-[13px] text-espresso xl:px-6",
                 cell.column.columnDef.meta?.align === "right" && "text-right",
               )}
             >

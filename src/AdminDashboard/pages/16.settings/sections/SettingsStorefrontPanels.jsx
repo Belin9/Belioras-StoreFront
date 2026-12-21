@@ -92,7 +92,7 @@ export function TaxPanel({ register, errors }) {
       </div>
       <p className="text-[12px] leading-relaxed text-espresso-soft">
         One rate applies to every order for now. Once sales to other EU countries pass the EU-wide threshold, the
-        One-Stop-Shop scheme generally means charging each customer&rsquo;s own country&rsquo;s rate — worth confirming with
+        One-Stop-Shop scheme generally means charging each customer&rsquo;s own country&rsquo;s rate. Worth confirming with
         your accountant before you launch.
       </p>
     </Panel>

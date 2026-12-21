@@ -102,9 +102,9 @@ export default function DashHome() {
         </DashHeaderActions>
       )}
 
-      <p className="max-w-3xl text-[12px] leading-relaxed text-espresso-soft">
-        Shown in this order. Each tile opens a page from your mega menu, so it always leads somewhere real. Up to {MAX_TILES};
-        three fill one row on a computer.
+      <p className="max-w-2xl text-[13px] leading-relaxed text-espresso-soft">
+        The photo tiles under &ldquo;Explore the Collection&rdquo;, in the order the home page shows them, left to right. Each opens a page
+        from your mega menu. Up to {MAX_TILES}; three fill a row on a computer.
       </p>
 
       {!editable && (
@@ -113,7 +113,7 @@ export default function DashHome() {
         </p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {draft.map((tile, i) => (
           <HomeTileCard
             key={tile.id}
@@ -128,6 +128,19 @@ export default function DashHome() {
             onRemove={() => remove(tile.id)}
           />
         ))}
+        {editable && draft.length < MAX_TILES && (
+          <li>
+            <button
+              type="button"
+              onClick={add}
+              className="flex h-full min-h-64 w-full flex-col items-center justify-center gap-2 border border-dashed border-umber-100 bg-ivory-50/60 text-[13px] text-espresso-soft transition-colors hover:border-espresso/40 hover:text-espresso"
+            >
+              <Plus className="size-5" aria-hidden="true" />
+              Add a tile
+              <span className="text-[12px]">{MAX_TILES - draft.length} more can be added</span>
+            </button>
+          </li>
+        )}
       </ul>
 
       <SaveBar dirty={dirty} saving={saving} onSave={save} onDiscard={() => setEdits(null)} saveLabel="Save tiles" />

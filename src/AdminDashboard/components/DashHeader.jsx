@@ -20,6 +20,8 @@ export default function DashHeader({ title, description, trail = [], onMenuToggl
           </button>
         )}
         <div className="min-w-0">
+          {/* A trail that only repeats the title ("Overview" over Overview) says nothing, so it is left out. */}
+          {!(trail.length <= 1 && String(typeof trail[0] === "string" ? trail[0] : trail[0]?.label ?? "Dashboard").toLowerCase() === String(title).toLowerCase()) && (
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-700">
               {(trail.length ? trail : ["Dashboard"]).map((crumb, i, all) => {
@@ -38,6 +40,7 @@ export default function DashHeader({ title, description, trail = [], onMenuToggl
               })}
             </ol>
           </nav>
+          )}
           <h1 className="truncate font-display text-2xl leading-tight text-espresso">{title}</h1>
           {/* What the page is for, in one line; hidden on a phone to keep the bar short. */}
           {description && <p className="mt-1 hidden max-w-2xl truncate text-[12px] text-espresso-soft sm:block">{description}</p>}

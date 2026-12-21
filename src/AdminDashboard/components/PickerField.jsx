@@ -36,7 +36,7 @@ export default function PickerField({
         disabled={disabled}
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className={cn("flex items-center gap-3 text-left disabled:cursor-default disabled:opacity-60", className)}
+        className={cn("flex items-center gap-3 text-left disabled:cursor-default disabled:opacity-60", className, "pr-3.5")}
       >
         <span className="min-w-0 flex-1 truncate">
           {selected ? (

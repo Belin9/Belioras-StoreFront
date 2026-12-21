@@ -3,11 +3,24 @@ import { cloneElement, isValidElement, useId } from "react";
 
 import { cn } from "../../utils/cn";
 
+/**
+ * How wide a field may grow, by what it holds, so a price or a postcode is not
+ * a bar across the whole card: xs for amounts and counts, sm for codes, phone
+ * numbers and dates, md for names and emails, lg for a line of text.
+ */
+const FIELD_SIZES = {
+  xs: "w-full max-w-[10rem]",
+  sm: "w-full max-w-[15rem]",
+  md: "w-full max-w-[24rem]",
+  lg: "w-full max-w-[34rem]",
+};
+
 export default function Field({
   label,
   error,
   helper,
   required = false,
+  size,
   className,
   children,
 }) {
@@ -33,7 +46,7 @@ export default function Field({
     : children;
 
   return (
-    <div className={cn("flex min-w-0 flex-col", className)}>
+    <div className={cn("flex min-w-0 flex-col", size && FIELD_SIZES[size], className)}>
       <label htmlFor={children?.props?.id ?? id} className="input-label">
         {label}
         {required && (

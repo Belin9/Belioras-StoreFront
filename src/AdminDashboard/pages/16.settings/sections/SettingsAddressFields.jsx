@@ -14,7 +14,7 @@ export default function AddressFields({ register, prefix }) {
       <Field label="City" className="sm:col-span-4">
         <input autoComplete="address-level2" {...register(`${prefix}City`)} />
       </Field>
-      <Field label="Country" className="sm:col-span-6">
+      <Field label="Country" className="sm:col-span-3">
         <input autoComplete="country-name" {...register(`${prefix}Country`)} />
       </Field>
     </div>

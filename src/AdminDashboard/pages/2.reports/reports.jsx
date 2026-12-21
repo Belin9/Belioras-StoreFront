@@ -34,7 +34,7 @@ const REPORTS = [
   { id: "orders", label: "Orders", blurb: "Every order placed in the period, one row each, with its invoice number." },
   { id: "products", label: "Products", blurb: "What sold: units and revenue per piece, best first." },
   { id: "coupons", label: "Coupons", blurb: "Each code's paid orders, the discount it gave and the revenue it brought." },
-  { id: "customers", label: "Customers", blurb: "Who bought, how often, how much — and whether they were new in the period." },
+  { id: "customers", label: "Customers", blurb: "Who bought, how often, how much, and whether they were new in the period." },
   { id: "stock", label: "Stock value", blurb: "What is on the shelf today, by category, at retail and at cost. Not affected by the period." },
 ];
 

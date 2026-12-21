@@ -121,7 +121,7 @@ export default function CouponDialog({ open, initial = null, onClose, onSave }) 
           </Field>
         </div>
 
-        <Field label="Description" helper="Shown to staff only — what this coupon is for.">
+        <Field label="Description" helper="What this coupon is for. Only staff see it.">
           <textarea rows={2} value={form.description} onChange={set("description")} />
         </Field>
 
@@ -132,7 +132,7 @@ export default function CouponDialog({ open, initial = null, onClose, onSave }) 
             onChange={(e) => setForm((prev) => ({ ...prev, active: e.target.checked }))}
             className="size-4"
           />
-          Active — shoppers can redeem this code
+          Active: shoppers can redeem this code
         </label>
 
         {error && (

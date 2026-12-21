@@ -99,7 +99,7 @@ export default function CategoriesPanel() {
     <section className="space-y-4">
       <p className="max-w-xl text-[13px] leading-relaxed text-espresso-soft">
         What a piece is. Every product belongs to one category, and the category decides which
-        sizes it offers and what it's filed under — its own types, and its Subcategories.
+        sizes it offers and what it's filed under: its own types, and its Subcategories.
       </p>
 
       <DashListToolbar

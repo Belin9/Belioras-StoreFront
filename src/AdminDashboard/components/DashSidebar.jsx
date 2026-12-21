@@ -45,7 +45,7 @@ export default function DashSidebar({ badges = {}, isOpen, onClose, collapsed, o
           )}
         >
           <BrandMark
-            label="Belioras — storefront"
+            label="Belioras storefront"
             size={collapsed ? "sm" : "md"}
             className={collapsed ? "lg:h-8" : undefined}
           />

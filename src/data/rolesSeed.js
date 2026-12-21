@@ -23,7 +23,7 @@ export default {
       permissions: { overview: "view", orders: "view", transactions: "view", customers: "view", reports: "view", discounts: "view" },
     },
     {
-      id: "support", name: "Customer support", description: "Orders, customers and reviews — what shoppers write in about.",
+      id: "support", name: "Customer support", description: "Orders, customers and reviews: what shoppers write in about.",
       permissions: { overview: "view", products: "view", inventory: "view", orders: "edit", customers: "view", reviews: "edit" },
     },
     {

@@ -38,7 +38,7 @@ export function buildProductColumns({ format, onView, onEdit, onDuplicate, onDel
               <Package className="size-4" aria-hidden="true" />
             </span>
           )}
-          <div className="min-w-0">
+          <div className="min-w-0 max-w-[18rem] xl:max-w-[24rem]">
             <p className="truncate font-medium text-espresso">{row.original.name}</p>
             <p className="truncate text-[11px] text-espresso-soft">{variantSummary(row.original)}</p>
           </div>
@@ -79,7 +79,7 @@ export function buildProductColumns({ format, onView, onEdit, onDuplicate, onDel
       enableSorting: false,
       meta: { align: "right" },
       cell: ({ row }) => (
-        <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
           <IconAction label={`View ${row.original.name}`} icon={Eye} onClick={() => onView(row.original)} />
           <IconAction label={`Edit ${row.original.name}`} icon={Pencil} onClick={() => onEdit(row.original)} />
           {onDuplicate && <IconAction label={`Duplicate ${row.original.name}`} icon={Copy} onClick={() => onDuplicate(row.original)} />}

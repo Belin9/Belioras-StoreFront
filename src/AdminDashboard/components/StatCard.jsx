@@ -18,8 +18,6 @@ export default function StatCard({ label, value, change, hint, icon: Icon }) {
         )}
       </div>
 
-      <span aria-hidden="true" className="mt-2 block h-px w-8 bg-gold-500 sm:mt-3" />
-
       <p className={cn("mt-3 font-display sm:mt-4 leading-none tracking-tight text-espresso", String(value).length > 9 ? "text-[20px] sm:text-[28px]" : "text-[26px] sm:text-[34px]")}>
         {value}
       </p>

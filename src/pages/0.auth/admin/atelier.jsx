@@ -78,7 +78,7 @@ export default function AtelierLogin() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-espresso px-6 py-16">
       <div className="w-full max-w-sm">
-        <BrandMark label="Belioras — storefront" wrapperClassName="mx-auto block w-fit" />
+        <BrandMark label="Belioras storefront" wrapperClassName="mx-auto block w-fit" />
 
         <p className="eyebrow mt-8 text-center">Atelier</p>
         <h1 className="mt-2 text-center font-display text-3xl tracking-wide text-ivory-50">

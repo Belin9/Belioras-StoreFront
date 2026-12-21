@@ -41,7 +41,7 @@ export function buildTeamColumns({ timeFmt, roles, lastSeen, signedInId, canMana
                   is what stops a suspended colleague looking simply employed. */}
               {row.original.status === "suspended" && (
                 <span
-                  title="Access removed — this account cannot sign in"
+                  title="Access removed. This account cannot sign in."
                   className="bg-error/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-error"
                 >
                   Suspended

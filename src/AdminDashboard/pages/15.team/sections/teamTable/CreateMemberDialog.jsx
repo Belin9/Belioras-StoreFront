@@ -86,7 +86,7 @@ export function CreateMemberDialog({ open, roles, onClose, onCreate }) {
       await navigator.clipboard.writeText(done.temporaryPassword);
       setCopied(true);
     } catch {
-      setError("Could not copy — select the password and copy it by hand.");
+      setError("Could not copy. Select the password and copy it by hand.");
     }
   };
 
@@ -107,7 +107,7 @@ export function CreateMemberDialog({ open, roles, onClose, onCreate }) {
             </span>
             <p className="text-[14px] leading-relaxed text-espresso-soft">
               <strong className="font-medium text-espresso">{done.user.name}</strong> has{" "}
-              {roleName} access. Give them this temporary password — it is the only time it will be
+              {roleName} access. Give them this temporary password. This is the only time it will be
               shown, and it works once. The first thing they see when they sign in is a screen
               making them replace it.
             </p>

@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import Button from "@/components/ui/Button";
+import PickerField from "@/AdminDashboard/components/PickerField";
 import Field from "@/components/ui/Field";
 import { useToast } from "@/context/ToastContext";
 import Toggle from "@/AdminDashboard/components/Toggle";
@@ -47,14 +48,17 @@ export default function WelcomeEmailForm({ welcome, coupons, onSaved }) {
         />
 
         <Field label="Welcome code" helper={coupon ? coupon.description : "No code: the welcome email is a thank-you only."}>
-          <select value={form.couponCode} onChange={set("couponCode")}>
-            <option value="">No code</option>
-            {coupons.map((c) => (
-              <option key={c.id} value={c.code}>
-                {c.code}
-              </option>
-            ))}
-          </select>
+          <PickerField
+            value={form.couponCode}
+            options={[
+              { value: "", label: "No code", hint: "The welcome email is a thank you only" },
+              ...coupons.map((c) => ({ value: c.code, label: c.code, hint: c.description || undefined })),
+            ]}
+            onChange={(code) => setForm((f) => ({ ...f, couponCode: code }))}
+            title="Welcome code"
+            placeholder="No code"
+            searchPlaceholder="Search your codes"
+          />
         </Field>
 
         <Field label="Subject line" required>

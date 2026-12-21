@@ -161,7 +161,7 @@ export default function AtelierSetPassword() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-espresso px-6 py-16">
       <div className="w-full max-w-sm">
-        <BrandMark label="Belioras — storefront" wrapperClassName="mx-auto block w-fit" />
+        <BrandMark label="Belioras storefront" wrapperClassName="mx-auto block w-fit" />
 
         <p className="eyebrow mt-8 text-center">Atelier</p>
         <h1 className="mt-2 text-center font-display text-3xl tracking-wide text-ivory-50">
@@ -173,8 +173,8 @@ export default function AtelierSetPassword() {
         <p className="mt-4 flex items-start gap-2.5 border border-gold-500/25 bg-gold-500/5 px-4 py-3 text-[12px] leading-relaxed text-ivory-50/70">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-gold-500" aria-hidden="true" />
           <span>
-            You signed in with a temporary password. Choose your own to reach the dashboard — and
-            anything you were signed in to elsewhere has been signed out.
+            You signed in with a temporary password. Choose your own to reach the dashboard. Anything
+            you were signed in to elsewhere has been signed out.
           </span>
         </p>
 
