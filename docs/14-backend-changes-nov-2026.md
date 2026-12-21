@@ -15,6 +15,7 @@ The client asked for a batch of storefront changes (17–18 Nov 2026). Most are 
 | 8 | Photo and colour order | Keep `colorways`, `colorways[].images` and `images` in the order sent | Check |
 | 9 | Product page texts | Keep `settings.productPage` | **Required** if the settings schema is strict |
 | 10 | Pre-order pieces | Store and return `isPreOrder` on products | **Required**: the field is dropped today |
+| 11 | Size list order | New `PUT taxonomy/sizes/order`, list returned in stored order | **Required**: the order cannot be saved today |
 
 ---
 
