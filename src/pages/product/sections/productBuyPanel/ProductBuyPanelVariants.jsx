@@ -67,7 +67,7 @@ export default function ProductBuyPanelVariants({
             )}
           </div>
           <ProductBuyPanelSizes
-            options={product.sizes}
+            options={inListOrder(product.sizes, taxonomy)}
             taxonomy={taxonomy}
             value={size}
             onChange={onSizeChange}
@@ -114,4 +114,10 @@ export default function ProductBuyPanelVariants({
       </p>
     </>
   );
+}
+
+/** A piece's sizes in the size list's order (Dashboard › Sizes & Guides), not the order they were ticked. */
+function inListOrder(sizes = [], taxonomy) {
+  const position = new Map((taxonomy?.size?.values ?? []).map((v, i) => [v.id, i]));
+  return [...sizes].sort((a, b) => (position.get(a) ?? Infinity) - (position.get(b) ?? Infinity));
 }

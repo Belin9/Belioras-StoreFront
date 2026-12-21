@@ -89,6 +89,8 @@ export const routes = {
     sizes: "taxonomy/sizes",
     size: "taxonomy/sizes/:id",
     sizesReset: "taxonomy/sizes/reset",
+    // The list's display order, as one write of every id (same shape as categories).
+    sizesOrder: "taxonomy/sizes/order",
     // Categories: same contract. A category id is every product's
     // `collectionId` and the `/dresses` URL, so it is only ever in the path.
     // Order is a property of the whole list and has its own edge.

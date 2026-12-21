@@ -216,6 +216,26 @@ Until a settings response carries `rows`, the dashboard leaves it out of the sav
 
 **Done when:** you switch Pre-order on for a piece, save, and its product page shows the Pre-Order Policy row.
 
+## 11. Size list: display order (December 2026)
+
+**Frontend (done):** Dashboard › Sizes & Guides › Sizes can now be arranged by drag handle, by arrows, or in one click with "Natural order" (letter sizes, then shoe sizes, then lengths in inches, then One Size). The new order shows at once and saves in the background.
+
+**Server:** add `PUT /api/v1/admin/taxonomy/sizes/order`, same contract as `taxonomy/categories/order`:
+
+```
+PUT /admin/taxonomy/sizes/order
+{ "ids": ["xs", "s", "m", "l", "xl", "eu36", "...", "one-size"] }   // every size id, in the new order
+```
+
+- Store the position on each size and return the full list in that order, the same shape `GET taxonomy/sizes` returns.
+- Both `GET` routes (storefront and admin) must return sizes in stored order.
+- Refuse with 422 if `ids` is missing an id, has an unknown one, or repeats one. Ids never change.
+- A size created later goes at the end.
+
+Until this exists the dashboard puts the list back and says the server cannot store the order yet.
+
+**Done when:** in Dashboard › Sizes & Guides you drag 8" above 10", or press Natural order, reload, and the order holds; a dress's size buttons and the shop's size filter follow it.
+
 ---
 
 ## Frontend-only changes, no server work (for context)

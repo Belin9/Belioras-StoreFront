@@ -148,6 +148,19 @@ async function resetSizes$raw() {
 }
 
 /**
+ * Sets the display order: shop filters, size buttons, category settings and
+ * packing slips all list sizes in it. `ids` must be every size id, in the new
+ * order; ids themselves never change.
+ */
+async function reorderSizes$raw(ids) {
+  const sizes = await http.put(resourcePath(routes.taxonomy.sizesOrder, "staff"), { ids }, { realm: "staff" });
+  if (usable(sizes)) writeCachedSizes(sizes);
+  else await refreshCache();
+  bumpVersion();
+  return sizes;
+}
+
+/**
  * Re-reads the list so the offline copy matches what was just written.
  *
  * A rename is one row, but the cached list is the whole thing, and a cache left
@@ -180,4 +193,5 @@ export async function getSizeDimension({ realm = "customer" } = {}) {
 export const createSize = audited("sizes", ([name]) => `Added size ${name}`, createSize$raw);
 export const renameSize = audited("sizes", ([, name]) => `Renamed a size to ${name}`, renameSize$raw);
 export const deleteSize = audited("sizes", ([id]) => `Deleted size ${id}`, deleteSize$raw);
+export const reorderSizes = audited("sizes", () => "Reordered the size list", reorderSizes$raw);
 export const resetSizes = audited("sizes", () => "Reset the size list to defaults", resetSizes$raw);

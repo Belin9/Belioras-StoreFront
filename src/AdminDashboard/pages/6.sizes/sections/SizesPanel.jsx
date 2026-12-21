@@ -1,6 +1,6 @@
 /* Admin Dashboard Page: Sizes - SizesPanel */
-import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowDownWideNarrow, ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -10,8 +10,11 @@ import DetailValueDialog from "@/AdminDashboard/components/DetailValueDialog";
 import IconAction from "@/AdminDashboard/components/IconAction";
 import ViewToggle from "@/AdminDashboard/components/ViewToggle";
 import { useListView } from "@/AdminDashboard/lib/useListView";
+import { naturalSizeOrder } from "@/AdminDashboard/lib/naturalSizeOrder";
+import { reorder, useDragReorder } from "@/AdminDashboard/lib/useDragReorder";
+import { cn } from "@/utils/cn";
 import { getTaxonomy } from "@/services/catalog/navigationApi";
-import { createSize, deleteSize, renameSize, sizeUsage } from "@/services/catalog/sizesApi";
+import { createSize, deleteSize, renameSize, reorderSizes, sizeUsage } from "@/services/catalog/sizesApi";
 
 /**
  * The size list a category offers from and a product picks within — XS, EU
@@ -25,7 +28,40 @@ export default function SizesPanel() {
 
   const { data: taxonomy, loading } = useAsyncData(getTaxonomy, [revision]);
   const { data: usage } = useAsyncData(sizeUsage, [revision]);
-  const rows = taxonomy?.size?.values ?? [];
+  const stored = taxonomy?.size?.values;
+
+  // A reorder shows at once and saves behind it, as on Categories. The
+  // override lapses when a newer read lands or the save fails, so the list
+  // never shows an order the server does not have. Saves run one at a time.
+  const [optimistic, setOptimistic] = useState(null);
+  const saving = useRef(Promise.resolve());
+  const rows = (optimistic?.over === stored ? optimistic.list : stored) ?? [];
+
+  const saveOrder = (next) => {
+    setOptimistic({ over: stored, list: next });
+    saving.current = saving.current.then(() =>
+      reorderSizes(next.map((v) => v.id))
+        .then(refresh)
+        .catch((err) => {
+          setOptimistic(null);
+          refresh();
+          const missing = [404, 405, 501].includes(err?.status);
+          toast(
+            missing
+              ? "The server can't store the size order yet. It needs the update in docs/14, section 11."
+              : (err.message ?? "Could not save that order."),
+            "error",
+          );
+        }),
+    );
+  };
+  const move = (from, to) => {
+    const next = reorder(rows, from, to);
+    if (next) saveOrder(next);
+  };
+  const drag = useDragReorder(move);
+  const natural = naturalSizeOrder(rows);
+  const inNaturalOrder = natural.every((v, i) => v.id === rows[i]?.id);
 
   const [dialog, setDialog] = useState({ open: false, initial: null, n: 0 });
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -70,10 +106,25 @@ export default function SizesPanel() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-xl text-[13px] leading-relaxed text-espresso-soft">
-          What a category offers under &ldquo;Sizes offered&rdquo;, and a product picks within. Renaming
-          keeps every category and product that uses it; a size still offered can&rsquo;t be deleted.
+          What a category offers under &ldquo;Sizes offered&rdquo;, and a product picks within, shown in this order everywhere
+          in the shop. Drag a size or use the arrows to move it. Renaming keeps every category and product that uses it; a size
+          still offered can&rsquo;t be deleted.
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {!inNaturalOrder && rows.length > 1 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={ArrowDownWideNarrow}
+              onClick={() => {
+                saveOrder(natural);
+                toast("Sizes put in order: letters, shoe sizes, lengths, then One Size.", "success");
+              }}
+              className="h-10"
+            >
+              Natural order
+            </Button>
+          )}
           <ViewToggle value={view} onChange={setView} />
           <Button icon={Plus} size="sm" onClick={() => openDialog(null)} className="h-10">
             Add size
@@ -83,12 +134,19 @@ export default function SizesPanel() {
 
       {view === "cards" && (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {rows.map((value) => {
+          {rows.map((value, index) => {
             const prods = usage?.products?.[value.id] ?? 0;
             const cats = usage?.categories?.[value.id] ?? 0;
             return (
-              <li key={value.id} className="flex flex-col border border-umber-50 bg-ivory-50">
+              <li
+                key={value.id}
+                {...drag.rowProps(index)}
+                className={cn("flex flex-col border bg-ivory-50 transition-colors", drag.over === index ? "border-gold-500 bg-gold-500/5" : "border-umber-50")}
+              >
                 <div className="flex items-center gap-3 p-4">
+                  <span {...drag.handleProps(index)} title="Drag to reorder" aria-hidden="true" className="-ml-1 hidden cursor-grab touch-none text-espresso/30 hover:text-espresso active:cursor-grabbing sm:block">
+                    <GripVertical className="size-4" />
+                  </span>
                   <span className="flex h-12 min-w-12 items-center justify-center bg-gold-500/10 px-2 font-display text-lg text-espresso">
                     {value.name}
                   </span>
@@ -100,6 +158,9 @@ export default function SizesPanel() {
                   </div>
                 </div>
                 <div className="mt-auto flex justify-end border-t border-umber-50 px-2 py-1">
+                  <IconAction label={`Move ${value.name} earlier`} icon={ChevronUp} disabled={index === 0} onClick={() => move(index, index - 1)} />
+                  <IconAction label={`Move ${value.name} later`} icon={ChevronDown} disabled={index === rows.length - 1} onClick={() => move(index, index + 1)} />
+                  <span className="mx-1 w-px self-stretch bg-umber-50" aria-hidden="true" />
                   <IconAction label={`Rename ${value.name}`} icon={Pencil} onClick={() => openDialog(value)} />
                   <IconAction label={`Delete ${value.name}`} icon={Trash2} destructive onClick={() => askDelete(value)} />
                 </div>
@@ -110,20 +171,35 @@ export default function SizesPanel() {
       )}
 
       {view === "list" && (
-      <ul className="divide-y divide-umber-50 border border-umber-50 bg-ivory-50">
-        {rows.map((value) => (
-          <li key={value.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
-            <span className="min-w-0 truncate text-[13px] text-espresso">{value.name}</span>
-            <span className="ml-auto shrink-0 text-[11px] tabular-nums text-espresso-soft">
-              {usage?.categories?.[value.id] ?? 0} categories · {usage?.products?.[value.id] ?? 0} products
-            </span>
-            <div className="flex shrink-0 items-center">
-              <IconAction label={`Rename ${value.name}`} icon={Pencil} onClick={() => openDialog(value)} />
-              <IconAction label={`Delete ${value.name}`} icon={Trash2} destructive onClick={() => askDelete(value)} />
-            </div>
-          </li>
-        ))}
-      </ul>
+        <ul className="divide-y divide-umber-50 border border-umber-50 bg-ivory-50">
+          {rows.map((value, index) => {
+            const cats = usage?.categories?.[value.id] ?? 0;
+            const prods = usage?.products?.[value.id] ?? 0;
+            return (
+              <li
+                key={value.id}
+                {...drag.rowProps(index)}
+                className={cn("flex items-center gap-3 px-4 py-2.5 transition-colors", drag.over === index && "bg-gold-500/10")}
+              >
+                <span {...drag.handleProps(index)} title="Drag to reorder" aria-hidden="true" className="hidden cursor-grab touch-none text-espresso/30 hover:text-espresso active:cursor-grabbing sm:block">
+                  <GripVertical className="size-4" />
+                </span>
+                <span className="w-7 shrink-0 text-right text-[12px] tabular-nums text-espresso-soft">{index + 1}</span>
+                <span className="min-w-0 truncate text-[14px] text-espresso">{value.name}</span>
+                <span className="ml-auto hidden shrink-0 text-[12px] tabular-nums text-espresso-soft sm:inline">
+                  {cats} {cats === 1 ? "category" : "categories"} · {prods} {prods === 1 ? "product" : "products"}
+                </span>
+                <div className="flex shrink-0 items-center max-sm:ml-auto">
+                  <IconAction label={`Move ${value.name} earlier`} icon={ChevronUp} disabled={index === 0} onClick={() => move(index, index - 1)} />
+                  <IconAction label={`Move ${value.name} later`} icon={ChevronDown} disabled={index === rows.length - 1} onClick={() => move(index, index + 1)} />
+                  <span className="mx-1 h-5 w-px bg-umber-50" aria-hidden="true" />
+                  <IconAction label={`Rename ${value.name}`} icon={Pencil} onClick={() => openDialog(value)} />
+                  <IconAction label={`Delete ${value.name}`} icon={Trash2} destructive onClick={() => askDelete(value)} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       <DetailValueDialog key={dialog.n} open={dialog.open} dimensionLabel="size" initial={dialog.initial} onClose={closeDialog} onSave={save} />
