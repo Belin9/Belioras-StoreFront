@@ -53,6 +53,10 @@ assistant: z.object({
 
 The dashboard has a new section, **Bella**, with permission key `assistant` (none / view / edit), set in Team & roles. The locked Administrator role always has it. If the server validates the keys in `role.permissions`, add `assistant`. Otherwise saving a role that grants it will fail.
 
+## 3a. Handing over to a person
+
+When Bella can't help, the chat now hands the customer to Customer Care with the conversation so far. The endpoints, emails and dashboard for that are in [16 — Customer Care: the human handover](16-customer-care-handover.md).
+
 ## 4. The AI half: no server work
 
 Bella's AI replies come from the Netlify Function `netlify/functions/chat.mjs` (Google Gemini). The key is `GEMINI_API_KEY` in Netlify's environment, never on the API server. Every five minutes, per function instance, the function reads these public routes:

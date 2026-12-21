@@ -160,6 +160,17 @@ export const routes = {
   assistantQuestions: "assistant/questions",
   assistantQuestion: "assistant/questions/:id",
 
+  /** Customer Care: requests customers send for a person, and the team's work on them. */
+  support: {
+    requests: "support/requests",
+    request: "support/requests/:id",
+    replies: "support/requests/:id/replies",
+    notes: "support/requests/:id/notes",
+    escalate: "support/requests/:id/escalate",
+  },
+  /** Contact form messages, read by Customer Care until support requests exist. */
+  contactMessages: "contact/messages",
+
   /** Photos and videos: one file per request, answered with its permanent URL. */
   uploads: "uploads",
 

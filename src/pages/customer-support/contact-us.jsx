@@ -1,4 +1,5 @@
 /* Page: Customer-support - contact-us */
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Clock, Mail, Phone } from "lucide-react";
 
@@ -39,6 +40,7 @@ export default function ContactUsPage() {
     defaultValues: { name: "", email: "", subject: "", message: "" },
   });
 
+  const [sentTo, setSentTo] = useState(null);
   const subject = useWatch({ control, name: "subject" });
   const chosen = SUBJECTS.find((s) => s.value === subject);
 
@@ -50,8 +52,9 @@ export default function ContactUsPage() {
   const onSubmit = async (values) => {
     try {
       await sendMessage(values);
+      setSentTo({ name: values.name.trim().split(" ")[0], email: values.email.trim() });
       reset(values, { keepIsSubmitted: true, keepValues: true });
-      toast("Message saved. Please also email us directly — see below.", "success");
+      toast("Thank you. Your message is with our Customer Care team.", "success");
     } catch (err) {
       toast(err.message ?? "Could not send that message.", "error");
     }
@@ -163,20 +166,16 @@ export default function ContactUsPage() {
             </Button>
           </div>
 
-          {/*
-            Honest about what just happened. The form is not connected to a
-            mail service yet, and telling someone their message is on its way
-            when it is not is the failure mode worth avoiding here.
-          */}
-          {isSubmitSuccessful && (
+          {/* The message is stored on the server and listed in Dashboard › Customer Care. */}
+          {isSubmitSuccessful && sentTo && (
             <div className="mt-6 border-l-2 border-gold-500 py-3 pl-5" role="status">
               <p className="text-[13px] leading-relaxed text-espresso-soft">
-                <strong className="font-medium text-espresso">Saved on this device.</strong> Our
-                contact form is not yet connected to a mail service, so please also write to{" "}
+                <strong className="font-medium text-espresso">Thank you, {sentTo.name}.</strong> Your message is with our Customer
+                Care team, and we will reply to {sentTo.email} within one working day. If it&rsquo;s urgent, you can also write to{" "}
                 <a href={`mailto:${routedTo}`} className="text-gold-700 underline underline-offset-4">
                   {routedTo}
-                </a>{" "}
-                so we receive it.
+                </a>
+                .
               </p>
             </div>
           )}

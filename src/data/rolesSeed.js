@@ -24,7 +24,7 @@ export default {
     },
     {
       id: "support", name: "Customer support", description: "Orders, customers and reviews: what shoppers write in about.",
-      permissions: { overview: "view", products: "view", inventory: "view", orders: "edit", customers: "view", reviews: "edit" },
+      permissions: { overview: "view", products: "view", inventory: "view", orders: "edit", support: "edit", customers: "view", reviews: "edit" },
     },
     {
       id: "content", name: "Content editor", description: "Products, the menu, size guides and the newsletter. No orders or money.",

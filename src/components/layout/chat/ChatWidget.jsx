@@ -1,15 +1,17 @@
 /* Layout Component: ChatWidget — Bella's launcher and panel */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Send, X } from "lucide-react";
+import { Headset, Send, X } from "lucide-react";
 
 import { useCurrency } from "../../../context/CurrencyContext";
+import { useCustomerAuth } from "../../../context/auth/useAuthRealm";
 import { getProducts } from "../../../services/catalog/productsApi";
 import { logQuestion } from "../../../services/content/assistantQuestionsApi";
 import { cn } from "../../../utils/cn";
 import { forgetMemory, greetingFor, onAskBella, readMemory, remember } from "./bella";
 import { isPersonal, ruleReply } from "./bellaRules";
 import { sendChat, whatsappHref } from "./chatApi";
+import HandoverForm from "./HandoverForm";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 const STORAGE_KEY = "belioras:chat";
@@ -72,8 +74,13 @@ export function ChatLauncher({ open, onToggle, buttonRef, name = "Bella" }) {
 export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
   const [messages, setMessages] = useState(loadMessages);
   const [memory, setMemory] = useState(readMemory);
+  // The greeting as the visit began, so learning her name later doesn't rewrite it.
+  const [openingMemory] = useState(readMemory);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  // The Customer Care form, open at the end of the conversation.
+  const [handover, setHandover] = useState(false);
+  const { user } = useCustomerAuth();
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const sendRef = useRef(null);
@@ -87,7 +94,7 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [messages, sending, open]);
+  }, [messages, sending, open, handover]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -127,7 +134,7 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
       logQuestion(content, out.answered);
       setMessages((m) => [...m, { role: "assistant", content: out.reply, products: out.products, chips: out.chips, handoff: out.handoff }]);
     } catch {
-      setMessages((m) => [...m, { role: "assistant", content: "Something went wrong on my side. Our team can help you personally.", handoff: true }]);
+      setMessages((m) => [...m, { role: "assistant", content: "Something went wrong on my side. Our Customer Care team will gladly help you personally.", handoff: true }]);
     } finally {
       setSending(false);
     }
@@ -151,6 +158,19 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
     forgetMemory();
     setMemory({});
     setMessages((m) => [...m, { role: "assistant", content: "Done. I've forgotten your name and size on this device." }]);
+  };
+
+  const openHandover = () => {
+    setHandover(true);
+  };
+
+  const handedOver = ({ name, email }) => {
+    setHandover(false);
+    setMemory(remember({ name: memory.name ?? name.split(" ")[0] }));
+    setMessages((m) => [
+      ...m,
+      { role: "assistant", content: `Thank you, ${name.split(" ")[0]}. Our Customer Care team has your request and will reply to ${email} within one working day.` },
+    ]);
   };
 
   const lastIndex = messages.length - 1;
@@ -197,7 +217,7 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
       </header>
 
       <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
-        <Bubble role="assistant">{greetingFor(bella, memory)}</Bubble>
+        <Bubble role="assistant">{greetingFor(bella, openingMemory)}</Bubble>
 
         {messages.length === 0 && bella.chips.length > 0 && <Chips options={bella.chips} onPick={send} />}
 
@@ -205,10 +225,21 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
           <div key={i} className="space-y-3">
             <Bubble role={m.role}>{m.content}</Bubble>
             {m.products?.length > 0 && <ProductCards products={m.products} onFollow={closeOnPhone} />}
-            {m.handoff && <Handoff waHref={waHref} onFollow={onClose} />}
+            {m.handoff && i === lastIndex && !handover && <Handoff onOpen={openHandover} />}
             {i === lastIndex && !sending && m.chips?.length > 0 && <Chips options={m.chips} onPick={send} />}
           </div>
         ))}
+
+        {handover && (
+          <HandoverForm
+            messages={messages}
+            botName={bella.name}
+            defaults={{ name: user?.name ?? memory.name ?? "", email: user?.email ?? "" }}
+            waHref={waHref}
+            onSent={handedOver}
+            onCancel={() => setHandover(false)}
+          />
+        )}
 
         {sending && (
           <div className="flex items-center gap-1 py-2" aria-label={`${bella.name} is typing`}>
@@ -257,9 +288,9 @@ export function ChatPanel({ open, onOpen, onClose, whatsapp, bella }) {
         </form>
         <p className="mt-2 px-1 text-[11px] leading-relaxed text-espresso-soft">
           For personalised assistance, our{" "}
-          <Link to="/contact-us" onClick={closeOnPhone} className="underline underline-offset-2 hover:text-espresso">
+          <button type="button" onClick={openHandover} className="underline underline-offset-2 hover:text-espresso">
             Customer Care team
-          </Link>{" "}
+          </button>{" "}
           is always happy to help.
           {(memory.name || memory.size) && (
             <>
@@ -331,17 +362,16 @@ function ProductCards({ products, onFollow }) {
   );
 }
 
-/** When the team should take over: WhatsApp if the shop has it, else the contact page. */
-function Handoff({ waHref, onFollow }) {
-  const cls = "inline-flex items-center gap-1.5 text-[13px] font-medium text-gold-700 underline-offset-2 hover:underline";
-  return waHref ? (
-    <a href={waHref} target="_blank" rel="noopener noreferrer" className={cls}>
-      <WhatsAppIcon className="size-4 text-[#25D366]" />
-      Message our team on WhatsApp
-    </a>
-  ) : (
-    <Link to="/contact-us" onClick={onFollow} className={cls}>
-      Write to our team <ArrowRight className="size-3.5" aria-hidden="true" />
-    </Link>
+/** When a person should take over: opens the Customer Care form in the chat. */
+function Handoff({ onOpen }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="inline-flex min-h-10 items-center gap-2 rounded-full border border-gold-500/50 px-4 text-[13px] font-medium text-espresso transition-colors hover:border-gold-700 hover:text-gold-700"
+    >
+      <Headset className="size-4" aria-hidden="true" />
+      Speak to our Customer Care team
+    </button>
   );
 }

@@ -12,6 +12,7 @@ export const SECTIONS = [
   { id: "mega-menu", label: "Mega Menu", group: "Catalogue" },
   { id: "reviews", label: "Reviews", group: "Catalogue" },
   { id: "orders", label: "Orders", group: "Sales" },
+  { id: "support", label: "Customer Care", group: "Sales" },
   { id: "transactions", label: "Transactions", group: "Sales", readOnly: true },
   { id: "customers", label: "Customers", group: "Sales", readOnly: true },
   { id: "reports", label: "Reports", group: "Sales", readOnly: true },

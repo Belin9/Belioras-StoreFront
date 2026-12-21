@@ -33,6 +33,8 @@ export const DASHBOARD_NAV_GROUPS = [
       // the same table, with a role dropdown on every row — the control that
       // grants administrator access sitting beside a customer's delivery
       // history. Different jobs, different audiences, different permissions.
+      // Requests customers send for a person, from Bella or the contact page.
+      { id: "support", label: "Customer Care", icon: "Headset", description: "Requests customers send for a person, from Bella or the contact page: pending, being handled and resolved." },
       { id: "customers", label: "Customers", icon: "Users", description: "Shoppers with an account, their orders and what they have spent." },
       // Sales, VAT, stock and coupon figures for a period, each downloadable.
       { id: "reports", label: "Reports", icon: "FileBarChart", description: "Sales, VAT, stock and coupon figures for a period, each downloadable." },

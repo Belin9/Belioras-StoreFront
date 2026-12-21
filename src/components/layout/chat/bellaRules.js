@@ -42,7 +42,7 @@ const THANKS = /\b(thanks|thank you|danke|merci|grazie|gracias|perfect|great)\b/
 const BYE = /\b(bye|goodbye|tschüss|ciao|see you)\b/i;
 const HUMAN = /\b(person|human|someone|agent|staff|team|whatsapp|call|phone)\b/i;
 const TRACKING = /\b(where is my (order|parcel|package)|track(ing)?( my)? (order|parcel|package)|order status)\b/i;
-const ORDER_ISSUE = /\b(refund|damaged|broken|faulty|wrong (item|size|colou?r)|complain|complaint|cancel|charged twice|didn'?t (arrive|receive)|not (arrived|received)|never (arrived|came)|missing)\b/i;
+const ORDER_ISSUE = /\b(refund|damaged|broken|faulty|wrong (item|size|colou?r)|complain|complaint|cancel|charged twice|didn'?t (arrive|receive|come)|(?:has|have)n'?t (arrived|come|received)|(?:has|have|is|was)? ?not (arrived|received|come)|never (arrived|came)|missing|where is my order|speak to (someone|a person))\b/i;
 const IDENTITY = /\b(are you (a )?(bot|robot|human|real|person|ai)|who are you)\b/i;
 // Asked how to pay, not about duty: "what can I pay with?", "do you take PayPal?"
 const PAYMENT = /\b(pay(ing|ment)?|paypal|klarna|card|credit|debit|apple pay|google pay|instal?ments?|bank transfer)\b/i;

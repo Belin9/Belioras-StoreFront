@@ -22,6 +22,7 @@ import {
   DashShipping,
   DashSettings,
   DashProductPage,
+  DashSupport,
   DashAccount,
   DashReports,
   DashActivity,
@@ -53,6 +54,7 @@ export default function dashboardRoutes() {
       <Route path="mega-menu" element={<DashMegaMenu />} />
       <Route path="reviews" element={<DashReviews />} />
       <Route path="orders" element={<DashOrders />} />
+      <Route path="support" element={<DashSupport />} />
       {/* Each section is gated by the signed-in role in DashboardLayout. */}
       <Route path="transactions" element={<DashTransactions />} />
       {/* Staff: Users page locks them out of served records. */}

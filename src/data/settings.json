@@ -1,5 +1,5 @@
 {
-  "rev": 5,
+  "rev": 6,
   "shipping": {
     "zones": [
       {
@@ -171,12 +171,12 @@
   "assistant": {
     "enabled": true,
     "name": "Bella",
-    "greeting": "Hello, I'm Bella. Ask me about shipping, returns or sizing, or tell me what you're looking for.",
+    "greeting": "Welcome to BELIORAS. I'm Bella, your personal styling and shopping assistant. How may I assist you today?",
     "tone": "balanced",
     "chips": [
+      "Help me choose a dress",
       "Help me find a wig",
-      "Which size should I choose?",
-      "How long does shipping take?",
+      "Delivery times",
       "How do returns work?"
     ]
   }

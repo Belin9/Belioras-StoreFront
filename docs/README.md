@@ -27,6 +27,8 @@ Storefront-first: everything the customer sees (layout shell → UI kit → stor
 | 7 | Client account portal | `11-client-account.md` | done |
 - [12 — Backend integration: flows and contracts](12-backend-integration.md)
 - [14 — Backend changes from the November 2026 client requests](14-backend-changes-nov-2026.md)
+- [15 — Bella, the shopping assistant](15-bella-assistant.md)
+- [16 — Customer Care: the human handover](16-customer-care-handover.md)
 | 8 | Folder structure reference | `10-folder-structure.md` | done |
 
 **Not done, and blocking launch:** authorization is entirely client-side. A

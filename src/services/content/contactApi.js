@@ -4,9 +4,8 @@ import { resourcePath } from "@/api/routes";
 
 /**
  * The contact form, on the server: every message is kept and queued to client
- * care with the shopper's address to reply to. It resolves as `queued` — the
- * page still says plainly that email delivery is not connected yet, and gives
- * the mailbox to write to directly.
+ * care with the shopper's address to reply to. Staff read them in Dashboard ›
+ * Customer Care (services/support/supportApi.js).
  */
 
 export function sendMessage(payload) {
